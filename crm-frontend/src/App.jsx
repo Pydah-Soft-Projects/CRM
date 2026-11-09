@@ -106,7 +106,8 @@ function App() {
     }
 
     // 2. Check if user is authorized for this portal
-    const isAuthorized = user.role === 'super_admin' || user.role === 'admin' ||
+    const isAuthorized = user.isSuperAdmin === true ||
+      (user.databaseSource === 'hrms' && (user.role === 'super_admin' || user.role === 'superadmin')) ||
       (Array.isArray(user.portals) && user.portals.includes(portalInfo.portalId));
 
     if (!isAuthorized) {

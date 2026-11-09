@@ -12,7 +12,7 @@ import {
   discoverUserPortals
 } from '../services/auth.service.js';
 import { generateToken, verifyToken as verifyJWTToken } from '../services/token.service.js';
-import { findHRMSUserByEmail } from '../services/hrms.service.js';
+import { findHRMSUserByEmail, checkIsHRMSSuperAdmin } from '../services/hrms.service.js';
 import { findHostelUserForVerify } from '../services/hostel.service.js';
 import { findTransportUserRole } from '../services/transport.service.js';
 import { findAdmissionsUserByEmail, findAdmissionsUserById, findAdmissionsUserByIdentifier } from '../models/admissions.model.js';
@@ -23,6 +23,35 @@ import { findExaminationUser } from '../models/examination.model.js';
 import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb } from '../config/database.js';
 import { decryptToken } from '../services/encryption.service.js';
 import { HTTP_STATUS, ERROR_MESSAGES, SUCCESS_MESSAGES, TOKEN_TYPES, PORTAL_IDS, PORTAL_METADATA } from '../config/constants.js';
+
+// Helper to determine if user has HRMS superadmin status
+export const resolveIsSuperAdmin = async (userOrDecoded, email = null, username = null) => {
+  const dbSource = userOrDecoded?.databaseSource;
+  const role = String(userOrDecoded?.role || userOrDecoded?.role_name || '').toLowerCase().trim();
+
+  // 1. Direct HRMS source with super_admin role
+  if (dbSource === 'hrms' && (role === 'super_admin' || role === 'superadmin' || userOrDecoded?.isSuperAdmin === true)) {
+    return true;
+  }
+
+  // 2. Otherwise MUST verify against HRMS MongoDB users collection
+  const checkCandidates = [
+    email,
+    userOrDecoded?.email,
+    username,
+    userOrDecoded?.username,
+    userOrDecoded?.userId,
+    userOrDecoded?.id,
+    userOrDecoded?._id
+  ].filter(Boolean);
+
+  for (const cand of checkCandidates) {
+    if (await checkIsHRMSSuperAdmin(String(cand))) {
+      return true;
+    }
+  }
+  return false;
+};
 
 // Cache for tracking one-time used SSO tokens to prevent replay attacks
 const usedSsoTokens = new Map();
@@ -304,6 +333,13 @@ export const verifyToken = async (req, res, next) => {
     const username = crmUser?.username || decoded.username;
     const identifier = (email || username || '').trim();
 
+    const isSuperAdmin = await resolveIsSuperAdmin(decoded, email, username);
+    if (isSuperAdmin) {
+      baseData.role = 'super_admin';
+      baseData.isSuperAdmin = true;
+      baseData.portals = Object.values(PORTAL_IDS);
+    }
+
     // 1. For HRMS portal: return userId (and email) that HRMS can use to find User/Employee in its DB
     if (decoded.portalId === PORTAL_IDS.HRMS) {
       if (decoded.databaseSource === 'hrms') {
@@ -429,8 +465,8 @@ export const verifyToken = async (req, res, next) => {
         }
       }
 
-      // Deny access if user does not exist in Admissions database (unless master admin)
-      const isMasterAdmin = (email || decoded.email || '').toLowerCase() === 'ravi@pydahsoft.in';
+      // Deny access if user does not exist in Admissions database (unless super admin)
+      const isMasterAdmin = isSuperAdmin;
       if (!admUser && !isMasterAdmin && decoded.databaseSource !== 'admissions_db') {
         console.warn(`[VerifyToken] Access Denied: User ${decoded.userId} (${email || username}) not found in admissions database`);
         return res.status(HTTP_STATUS.FORBIDDEN).json({
@@ -452,14 +488,19 @@ export const verifyToken = async (req, res, next) => {
         } else if (typeof admUser.permissions === 'object') {
           permissions = admUser.permissions;
         }
+      } else if (isMasterAdmin) {
+        permissions = { all: true, admin: true };
       }
 
       // Format roleName specifically for Admissions Next.js route guards:
       // ('Super Admin', 'Sub Super Admin', 'Manager', 'Counsellor', etc.)
       let roleName = admUser?.role_name;
-      if (!roleName) {
+      if (isMasterAdmin) {
+        roleName = 'Super Admin';
+        permissions = { all: true, admin: true };
+      } else if (!roleName) {
         const rawRole = String(decoded.role || '').trim().toLowerCase();
-        if (['admin', 'superadmin', 'super_admin', 'super admin'].includes(rawRole) || isMasterAdmin) {
+        if (['admin', 'superadmin', 'super_admin', 'super admin'].includes(rawRole)) {
           roleName = 'Super Admin';
         } else if (rawRole === 'manager') {
           roleName = 'Manager';
@@ -572,18 +613,18 @@ export const verifyToken = async (req, res, next) => {
         });
       }
 
-      // Master Admin bootstrap only
-      if ((email || decoded.email || '').toLowerCase() === 'ravi@pydahsoft.in') {
+      // Super Admin bootstrap
+      if (isSuperAdmin) {
         return res.status(HTTP_STATUS.OK).json({
           success: true,
           valid: true,
           data: {
-            userId: 1,
-            id: 1,
+            userId: rbacUser?.id || decoded.userId || 1,
+            id: rbacUser?.id || decoded.userId || 1,
             role: 'super_admin',
-            email: 'ravi@pydahsoft.in',
-            username: 'superadmin',
-            name: 'Master Admin',
+            email: email || decoded.email,
+            username: username || 'superadmin',
+            name: crmUser?.name || 'Super Admin',
             ...baseData
           }
         });
@@ -643,6 +684,24 @@ export const verifyToken = async (req, res, next) => {
             username: transportRole.phone || transportRole.username || username,
             role: (transportRole.roles && transportRole.roles[0]) || transportRole.role || decoded.role,
             email: transportRole.email || email,
+            ...baseData
+          }
+        });
+      }
+
+      if (isSuperAdmin) {
+        console.log(`[VerifyToken] Transport lookup: resolved Super Admin`);
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: String(decoded.userId || 'admin'),
+            employeeId: crmUser?.employeeId || decoded.employeeId || 'SUPER_ADMIN',
+            roleId: null,
+            phone: crmUser?.phone || null,
+            username: username || email || 'superadmin',
+            role: 'admin',
+            email: email || decoded.email,
             ...baseData
           }
         });
@@ -817,8 +876,8 @@ export const verifyToken = async (req, res, next) => {
               name: subAdmin.name,
               username: subAdmin.name,
               empNo: subAdmin.empNo || targetEmp || null,
-              role: subAdmin.role || 'Editor',
-              permissions: subAdmin.permissions || [],
+              role: isSuperAdmin ? 'Admin' : (subAdmin.role || 'Editor'),
+              permissions: isSuperAdmin ? ['all'] : (subAdmin.permissions || []),
               assignedCollege: subAdmin.assignedCollege ? subAdmin.assignedCollege.toString() : null,
               assignedBranch: subAdmin.assignedBranch ? subAdmin.assignedBranch.toString() : null,
               ...(email && { email }),
@@ -847,7 +906,7 @@ export const verifyToken = async (req, res, next) => {
     // 6.6 For Staff Recruitment System (SRS) portal: resolve to User in SRS MongoDB (users collection)
     // 6.6 For Staff Recruitment System (SRS) portal: resolve to User in SRS MongoDB (users collection)
     if (decoded.portalId === PORTAL_IDS.STAFF_RECRUITMENT || decoded.portalId === 'staff-recruitment' || decoded.portalId === 'srs') {
-      const isMasterAdmin = (email || decoded.email || '').toLowerCase() === 'ravi@pydahsoft.in';
+      const isMasterAdmin = isSuperAdmin;
 
       if (decoded.databaseSource === 'srs' && decoded.userId) {
         const srsDoc = await getSRSUserById(decoded.userId);
@@ -963,10 +1022,10 @@ export const verifyToken = async (req, res, next) => {
               email: srsUser.email,
               employeeId: srsUser.employeeId || targetEmp || null,
               empNo: srsUser.employeeId || targetEmp || null,
-              role: srsUser.role || 'candidate',
+              role: isMasterAdmin ? 'superadmin' : (srsUser.role || 'candidate'),
               campus: srsUser.campus || null,
-              permissions: srsUser.permissions || {},
-              hasPanelMemberAccess: Boolean(srsUser.hasPanelMemberAccess),
+              permissions: isMasterAdmin ? { admin: true } : (srsUser.permissions || {}),
+              hasPanelMemberAccess: isMasterAdmin ? true : Boolean(srsUser.hasPanelMemberAccess),
               profile: srsUser.profile || {},
               isActive: srsUser.isActive !== false,
               ...baseData
@@ -975,16 +1034,16 @@ export const verifyToken = async (req, res, next) => {
         }
       }
 
-      // Master Admin bootstrap only
+      // Super Admin bootstrap
       if (isMasterAdmin) {
         return res.status(HTTP_STATUS.OK).json({
           success: true,
           valid: true,
           data: {
             userId: String(decoded.userId || 'admin'),
-            name: 'Master Admin',
-            username: 'superadmin',
-            email: 'ravi@pydahsoft.in',
+            name: crmUser?.name || 'Super Admin',
+            username: username || 'superadmin',
+            email: email || decoded.email,
             role: 'superadmin',
             campus: null,
             permissions: { admin: true },
@@ -1155,17 +1214,17 @@ export const verifyToken = async (req, res, next) => {
         }
       }
 
-      // Master Admin bootstrap only
-      if (isMasterAdmin) {
+      // Super Admin bootstrap
+      if (isSuperAdmin) {
         return res.status(HTTP_STATUS.OK).json({
           success: true,
           valid: true,
           data: {
             userId: String(decoded.userId || 'admin'),
-            username: 'superadmin',
-            name: 'Master Admin',
-            displayName: 'Master Admin',
-            email: 'ravi@pydahsoft.in',
+            username: username || 'superadmin',
+            name: crmUser?.name || 'Super Admin',
+            displayName: crmUser?.name || 'Super Admin',
+            email: email || decoded.email,
             hrmsEmployeeId: null,
             employeeId: null,
             empNo: null,
@@ -1219,6 +1278,21 @@ export const verifyToken = async (req, res, next) => {
       }
 
       if (!academicUser && decoded.databaseSource !== 'academic_portal') {
+        if (isSuperAdmin) {
+          console.log(`[VerifyToken] Academic Portal resolved Super Admin: ${email || decoded.email}`);
+          return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            valid: true,
+            data: {
+              userId: String(decoded.userId),
+              portalId: 'academic-portal',
+              role: 'super_admin',
+              email: email || decoded.email,
+              employeeId: String(crmUser?.employeeId || decoded.employeeId || 'SUPER_ADMIN'),
+              expiresAt
+            }
+          });
+        }
         console.warn(`[VerifyToken] Access Denied: User ${decoded.userId} (${email || username}) not found in academic_portal database`);
         return res.status(HTTP_STATUS.FORBIDDEN).json({
           success: false,
@@ -1229,7 +1303,7 @@ export const verifyToken = async (req, res, next) => {
 
       const resolvedUserId = academicUser?.id ? String(academicUser.id) : (crmUser?.employeeId || String(decoded.userId));
       const resolvedEmployeeId = academicUser?.employee_id || academicUser?.employeeId || crmUser?.employeeId || String(decoded.userId);
-      const resolvedRole = academicUser?.role || academicUser?.role_name || decoded.role || 'faculty';
+      const resolvedRole = isSuperAdmin ? 'super_admin' : (academicUser?.role || academicUser?.role_name || decoded.role || 'faculty');
       const resolvedEmail = academicUser?.email || email || '';
 
       console.log(`[VerifyToken] Academic Portal resolved: userId=${resolvedUserId}, employeeId=${resolvedEmployeeId}, role=${resolvedRole}`);
@@ -1295,8 +1369,8 @@ export const verifyToken = async (req, res, next) => {
       }
 
       // B. Bootstrap Super Administrator
-      if (email === 'ravi@pydahsoft.in') {
-        console.log(`[VerifyToken] Examination Portal resolved Super Admin: ${email}`);
+      if (isSuperAdmin) {
+        console.log(`[VerifyToken] Examination Portal resolved Super Admin: ${email || decoded.email}`);
         return res.status(HTTP_STATUS.OK).json({
           success: true,
           valid: true,
@@ -1304,9 +1378,9 @@ export const verifyToken = async (req, res, next) => {
             userId: String(decoded.userId),
             portalId: 'examination-portal',
             role: 'super_admin',
-            email: 'ravi@pydahsoft.in',
-            employeeId: crmUser?.employeeId || 'SUPER_ADMIN',
-            username: username || 'ravi@pydahsoft.in',
+            email: email || decoded.email,
+            employeeId: crmUser?.employeeId || decoded.employeeId || 'SUPER_ADMIN',
+            username: username || email || 'superadmin',
             expiresAt
           }
         });
@@ -1545,9 +1619,11 @@ export const switchPortal = async (req, res, next) => {
     if (!resolvedEmployeeId && userToDiscover.employeeId) resolvedEmployeeId = userToDiscover.employeeId;
     if (!resolvedPhone && userToDiscover.phone) resolvedPhone = userToDiscover.phone;
 
-    // 4. Check permissions (Only central master admin gets unconditional access; others must be verified)
-    const isMasterAdmin = (resolvedEmail || '').toLowerCase() === 'ravi@pydahsoft.in';
-    if (!isMasterAdmin && !resolvedPortals.includes(targetPortalId)) {
+    // 4. Check permissions (HRMS Superadmin gets unconditional access to all portals)
+    const isMasterAdmin = await resolveIsSuperAdmin(bodyUser || { role: resolvedRole }, resolvedEmail, resolvedUsername);
+    if (isMasterAdmin) {
+      resolvedPortals = Object.values(PORTAL_IDS);
+    } else if (!resolvedPortals.includes(targetPortalId)) {
       return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
         message: `Your account does not have access permissions for ${targetPortalId}.`
@@ -1768,14 +1844,15 @@ export const switchPortal = async (req, res, next) => {
     const encryptedToken = await generatePortalToken(
       targetUserId,
       targetPortalId,
-      targetRole,
+      isMasterAdmin ? 'super_admin' : targetRole,
       targetDatabaseSource,
       resolvedUsername || resolvedEmail,
       {
         email: resolvedEmail,
-        portals: resolvedPortals,
+        portals: isMasterAdmin ? Object.values(PORTAL_IDS) : resolvedPortals,
         phone: resolvedPhone,
-        employeeId: resolvedEmployeeId
+        employeeId: resolvedEmployeeId,
+        isSuperAdmin: isMasterAdmin
       }
     );
 
@@ -1891,7 +1968,7 @@ export const getUserPortals = async (req, res, next) => {
       resolvedPortals = await discoverUserPortals(userObj, resolvedDbSource);
     }
 
-    const isMasterAdmin = (userObj.email || '').toLowerCase() === 'ravi@pydahsoft.in';
+    const isMasterAdmin = await resolveIsSuperAdmin(userObj, userObj.email, userObj.username);
 
     const accessible = Object.values(PORTAL_METADATA).filter(p => {
       if (isMasterAdmin) return true;

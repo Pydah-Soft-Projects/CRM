@@ -4,7 +4,7 @@ import { findAdmissionsUserByEmail, findAdmissionsUserById, findAdmissionsUserBy
 import { findStudentByUsername, findStudentById } from '../models/student.model.js';
 import { findAcademicUser, findAcademicUserById } from '../models/academic.model.js';
 import { findExaminationUser, findExaminationUserById } from '../models/examination.model.js';
-import { validateHRMSCredentials, getHRMSUserById, findHRMSUserByEmail, getEmployeeProfilePhoto } from './hrms.service.js';
+import { validateHRMSCredentials, validateHRMSSuperAdmin, checkIsHRMSSuperAdmin, getHRMSUserById, findHRMSUserByEmail, getEmployeeProfilePhoto } from './hrms.service.js';
 import { validateHostelCredentials, getHostelUserById, findHostelUserForVerify } from './hostel.service.js';
 import { validateTransportCredentials, getTransportUserById, findTransportUserRole } from './transport.service.js';
 import { validateFeeCredentials, getFeeUserById } from './fee.service.js';
@@ -14,7 +14,7 @@ import { validateSAMSCredentials, getSAMSUserById, findSAMSUser } from './sams.s
 import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
 import { generateSSOToken } from './token.service.js';
 import { encryptToken } from './encryption.service.js';
-import { ERROR_MESSAGES } from '../config/constants.js';
+import { ERROR_MESSAGES, PORTAL_IDS } from '../config/constants.js';
 
 /**
  * Authentication Service
@@ -31,6 +31,22 @@ import { ERROR_MESSAGES } from '../config/constants.js';
  */
 export const discoverUserPortals = async (user, databaseSource = null) => {
   try {
+    const rawRole = (user.role || user.role_name || '').toLowerCase().trim();
+    const dbSource = databaseSource || user.databaseSource;
+    // Strict HRMS Superadmin check: MUST come directly from HRMS as super_admin, OR verified in HRMS MongoDB users collection
+    const isDirectHRMSSuper = (dbSource === 'hrms') && (rawRole === 'super_admin' || rawRole === 'superadmin' || user.isSuperAdmin === true);
+    const isHRMSSuper = isDirectHRMSSuper ||
+      (user.email && await checkIsHRMSSuperAdmin(user.email)) ||
+      (user.username && await checkIsHRMSSuperAdmin(user.username)) ||
+      (user.id && /^[0-9a-fA-F]{24}$/.test(String(user.id)) && await checkIsHRMSSuperAdmin(String(user.id)));
+
+    if (isHRMSSuper) {
+      console.log(`[discoverUserPortals] User ${user.email || user.username || user.id} is HRMS Superadmin -> granting access to ALL portals.`);
+      user.role = 'super_admin';
+      user.isSuperAdmin = true;
+      return Object.values(PORTAL_IDS);
+    }
+
     const portals = new Set();
 
     // 1. Grant the portal of the primary authentication source
@@ -729,12 +745,6 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
       checks.push(
         (async () => {
           try {
-            // Master Admin bypass only
-            if (email === 'ravi@pydahsoft.in') {
-              portals.add('student-portal');
-              return;
-            }
-
             // A. Check student credentials (PIN, roll number, admission number)
             const stuTarget = rollOrEmp || (username && /^\d+$/.test(username) ? username : null);
             if (stuTarget) {
@@ -783,11 +793,6 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
       checks.push(
         (async () => {
           try {
-            // Master administrator bypass only
-            if (email === 'ravi@pydahsoft.in') {
-              portals.add('academic-portal');
-              return;
-            }
             const academicUser = await findAcademicUser({
               email,
               employeeId: rollOrEmp || user.employeeId || user.emp_no,
@@ -815,13 +820,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
               return;
             }
 
-            // 2. Master administrator bypass only
-            if (email === 'ravi@pydahsoft.in') {
-              portals.add('examination-portal');
-              return;
-            }
-
-            // 3. Staff & Faculty: Must exist in examination_portal database with an assigned role
+            // 2. Staff & Faculty: Must exist in examination_portal database with an assigned role
             const examUser = await findExaminationUser({
               email,
               employeeId: rollOrEmp || user.employeeId || user.emp_no,
@@ -937,6 +936,15 @@ export const validateCredentials = async (username, password, role = null) => {
   try {
     let user = null;
     let databaseSource = null;
+
+    // 0. Primary check: HRMS Superadmin credentials (Sole Authority for Superadmin Access)
+    console.log(`[Auth] Checking HRMS MongoDB for Superadmin credentials: ${username}`);
+    const hrmsSuperAdmin = await validateHRMSSuperAdmin(username, password);
+    if (hrmsSuperAdmin) {
+      console.log(`[Auth] Authenticated as HRMS Superadmin: ${hrmsSuperAdmin.email || hrmsSuperAdmin.id}`);
+      hrmsSuperAdmin.portals = Object.values(PORTAL_IDS);
+      return hrmsSuperAdmin;
+    }
 
     // Unified login: Check in order across all databases without early-aborting on password mismatch
     // 1. rbac_users table (for staff/admin/RBAC in student_database)
@@ -1549,8 +1557,15 @@ export const generatePortalToken = async (userId, portalId, role, databaseSource
   try {
     let userPortals = [];
     const normalizedRole = (role || '').toLowerCase();
+    // Strict HRMS Superadmin check: MUST come directly from HRMS as super_admin, OR verified in HRMS MongoDB users collection
+    const isDirectHRMSSuper = (databaseSource === 'hrms') && (normalizedRole === 'super_admin' || normalizedRole === 'superadmin' || Boolean(options.isSuperAdmin));
+    const isSuperAdmin = isDirectHRMSSuper ||
+      (options.email && await checkIsHRMSSuperAdmin(options.email)) ||
+      (username && await checkIsHRMSSuperAdmin(username));
     
-    if (Array.isArray(options.portals) && options.portals.length > 0) {
+    if (isSuperAdmin) {
+      userPortals = Object.values(PORTAL_IDS);
+    } else if (Array.isArray(options.portals) && options.portals.length > 0) {
       // 1. Use portals verified and authorized during login session
       userPortals = options.portals;
     } else {
@@ -1566,16 +1581,17 @@ export const generatePortalToken = async (userId, portalId, role, databaseSource
       }, databaseSource);
     }
     
-    if (!userPortals.includes(portalId)) {
+    if (!isSuperAdmin && !userPortals.includes(portalId)) {
       throw new Error('User does not have access to this portal');
     }
 
     // Generate SSO JWT token (include databaseSource, username, email, employeeId, phone, and portals for target portals)
-    const ssoToken = generateSSOToken(userId, portalId, role, databaseSource, username, {
+    const ssoToken = generateSSOToken(userId, portalId, isSuperAdmin ? 'super_admin' : role, databaseSource, username, {
       ...(options.email && { email: options.email }),
       ...(options.employeeId && { employeeId: options.employeeId }),
       ...(options.phone && { phone: options.phone }),
-      portals: userPortals
+      portals: isSuperAdmin ? Object.values(PORTAL_IDS) : userPortals,
+      ...(isSuperAdmin && { isSuperAdmin: true })
     });
     
     // Encrypt the token

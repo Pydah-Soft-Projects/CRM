@@ -111,9 +111,10 @@ const PortalsPage = ({ user, onBack, onPortalClick, onLoginClick, onLogout, laun
     const [searchQuery, setSearchQuery] = useState('');
     const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-    // Check authorization for a portal - strictly driven by discovered user.portals
+    // Check authorization for a portal - strictly HRMS super_admin has access to all portals
     const isPortalAuthorized = (portalId) => {
         if (!user) return true; // when viewing public catalog without logging in
+        if (user.isSuperAdmin === true || (user.databaseSource === 'hrms' && (user.role === 'super_admin' || user.role === 'superadmin'))) return true;
         return Array.isArray(user.portals) && user.portals.includes(portalId);
     };
 

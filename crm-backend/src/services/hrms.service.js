@@ -410,10 +410,136 @@ export const findHRMSUserByEmail = async (email, employeeId = null) => {
   }
 };
 
+/**
+ * Validate HRMS Superadmin credentials.
+ * Returns normalized user with role: 'super_admin' if credentials match an active super_admin in HRMS users.
+ * @param {string} username - Email or username
+ * @param {string} password - Plain password
+ * @returns {Promise<Object|null>} Normalized user or null
+ */
+export const validateHRMSSuperAdmin = async (username, password) => {
+  if (!username || !password) return null;
+  const db = await getHRMSDb();
+  if (!db) return null;
+  const userCol = db.collection('users');
+  const empCol = db.collection('employees');
+  const identifier = username.trim();
+  const lowerId = identifier.toLowerCase();
+  const upperId = identifier.toUpperCase();
+
+  try {
+    const doc = await userCol.findOne({
+      $and: [
+        {
+          $or: [
+            { email: lowerId },
+            { email: identifier },
+            { username: identifier },
+            { username: lowerId },
+            { employeeId: identifier },
+            { employeeId: upperId }
+          ]
+        },
+        { role: { $in: ['super_admin', 'superadmin', 'Super Admin'] } },
+        { $or: [{ isActive: true }, { isActive: { $exists: false } }] }
+      ]
+    });
+
+    if (doc) {
+      const hash = getPasswordHash(doc);
+      let valid = false;
+      if (hash) {
+        valid = await bcrypt.compare(password, hash);
+        if (!valid && password === hash) valid = true;
+      }
+      if (!valid && doc.plain_password && password === doc.plain_password) {
+        valid = true;
+      }
+
+      if (valid) {
+        console.log(`[Auth-HRMS] HRMS Superadmin validated successfully: ${doc.email || doc._id}`);
+        let photo = extractProfilePhoto(doc);
+        let empNo = doc.employeeId || null;
+        if (!photo || !empNo) {
+          const empDoc = await empCol.findOne({
+            $or: [
+              ...(doc.employeeRef ? [{ _id: doc.employeeRef }] : []),
+              ...(doc.employeeId ? [{ emp_no: doc.employeeId }, { emp_no: doc.employeeId.toUpperCase() }] : []),
+              ...(doc.email ? [{ email: doc.email }] : [])
+            ]
+          });
+          if (empDoc) {
+            if (!photo) photo = extractProfilePhoto(empDoc);
+            if (!empNo) empNo = empDoc.emp_no;
+          }
+        }
+        return {
+          id: doc._id.toString(),
+          email: doc.email || null,
+          name: doc.name || doc.username || 'HRMS Superadmin',
+          role: 'super_admin',
+          isSuperAdmin: true,
+          phone: doc.phone_number || doc.phone || doc.mobile || doc.contact || null,
+          employeeId: empNo || (doc._id ? doc._id.toString() : null),
+          profilePhoto: photo || null,
+          databaseSource: 'hrms'
+        };
+      }
+    }
+    return null;
+  } catch (error) {
+    console.error('[HRMS] validateHRMSSuperAdmin error:', error.message);
+    return null;
+  }
+};
+
+/**
+ * Check if an email, username, or userId corresponds to an active HRMS super_admin in users collection.
+ * @param {string} identifier - Email, username, or userId
+ * @returns {Promise<boolean>}
+ */
+export const checkIsHRMSSuperAdmin = async (identifier) => {
+  if (!identifier || typeof identifier !== 'string') return false;
+  const db = await getHRMSDb();
+  if (!db) return false;
+  const userCol = db.collection('users');
+  const cleanId = identifier.trim();
+  const lowerId = cleanId.toLowerCase();
+
+  try {
+    const orConds = [
+      { email: lowerId },
+      { email: cleanId },
+      { username: cleanId },
+      { username: lowerId }
+    ];
+    if (/^[0-9a-fA-F]{24}$/.test(cleanId)) {
+      try {
+        orConds.push({ _id: new ObjectId(cleanId) });
+      } catch (_) {}
+    }
+
+    const doc = await userCol.findOne({
+      $and: [
+        { $or: orConds },
+        { role: { $in: ['super_admin', 'superadmin', 'Super Admin'] } },
+        { $or: [{ isActive: true }, { isActive: { $exists: false } }] }
+      ]
+    });
+
+    return Boolean(doc);
+  } catch (err) {
+    console.error('[HRMS] checkIsHRMSSuperAdmin error:', err.message);
+    return false;
+  }
+};
+
 export default {
   extractProfilePhoto,
   getEmployeeProfilePhoto,
   getHRMSUserById,
   validateHRMSCredentials,
+  validateHRMSSuperAdmin,
+  checkIsHRMSSuperAdmin,
   findHRMSUserByEmail,
 };

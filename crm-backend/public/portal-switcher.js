@@ -901,6 +901,11 @@
 
     getFilteredPortals() {
       let list = PORTAL_REGISTRY;
+      const isSuper = this.user?.isSuperAdmin === true ||
+        (this.user?.databaseSource === 'hrms' && (this.user?.role === 'super_admin' || this.user?.role === 'superadmin'));
+      if (isSuper) {
+        return list;
+      }
       const allowed = this.authorizedPortals || (Array.isArray(this.user?.portals) ? this.user.portals : null);
       if (allowed && allowed.length > 0) {
         list = list.filter(p => allowed.includes(p.id) || p.id === this.currentPortal);
