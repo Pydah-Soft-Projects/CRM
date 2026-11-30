@@ -1,47 +1,42 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
     Users, BookOpen, CreditCard, ClipboardCheck,
-    Home, UserRound, Brain, Activity,
-    GraduationCap, Building2, Stethoscope, LineChart
+    Home, UserRound, Brain, Activity
 } from 'lucide-react';
 
 const EcosystemDiagram = () => {
-    // Modules data matching the reference image concept but using project's specific modules
     const modules = [
         // Left Side Nodes
         { id: 'intelligence', label: 'Campus Intelligence', icon: Brain, emoji: '🧠', color: '#8b5cf6', x: -350, y: -120 },
         { id: 'hostel', label: 'Hostel Automation', icon: Home, emoji: '🏡', color: '#6366f1', x: -350, y: 120 },
-        { id: 'hr', label: 'Human Resources', icon: UserRound, emoji: '👥', color: '#ec4899', x: -280, y: 280 }, // Bottom Left
-        { id: 'engagement', label: 'Campus Engagement', icon: Activity, emoji: '🤝', color: '#64748b', x: -280, y: -280 }, // Top Left
+        { id: 'hr', label: 'Human Resources', icon: UserRound, emoji: '👥', color: '#ec4899', x: -280, y: 280 },
+        { id: 'engagement', label: 'Campus Engagement', icon: Activity, emoji: '🤝', color: '#64748b', x: -280, y: -280 },
 
         // Right Side Nodes (Mirrored)
-        { id: 'admissions', label: 'Admission Portal', icon: Users, emoji: '📝', color: '#0ea5e9', x: 280, y: -280 }, // Top Right
+        { id: 'admissions', label: 'Admission Portal', icon: Users, emoji: '📝', color: '#0ea5e9', x: 280, y: -280 },
         { id: 'academics', label: 'Academics', icon: BookOpen, emoji: '📚', color: '#f59e0b', x: 350, y: -120 },
         { id: 'finance', label: 'Fee Payments', icon: CreditCard, emoji: '💳', color: '#10b981', x: 350, y: 120 },
-        { id: 'exams', label: 'Examinations', icon: ClipboardCheck, emoji: '✍️', color: '#f97316', x: 280, y: 280 } // Bottom Right
+        { id: 'exams', label: 'Examinations', icon: ClipboardCheck, emoji: '✍️', color: '#f97316', x: 280, y: 280 }
     ];
 
-    const [activeNode, setActiveNode] = useState(null);
-    // Remove JS state for responsiveness to ensure robust CSS switching
+    const [, setActiveNode] = useState(null);
 
-    // Helper to generate path d attribute
     const generatePath = (startX, startY, endX, endY) => {
         const midX = (startX + endX) / 2;
-        // Create a circuit-like path: Start -> Horizontal -> Vertical -> Horizontal -> End
         return `M ${startX} ${startY} L ${midX} ${startY} L ${midX} ${endY} L ${endX} ${endY}`;
     };
 
     return (
-        <div className="w-full my-10 md:my-20">
+        <div className="w-full my-10 md:my-20 font-['Plus_Jakarta_Sans',sans-serif]">
             {/* MOBILE VIEW: Grid of Simple Cards */}
             <div className="block md:hidden w-full px-0">
                 {/* Central Logo for Mobile */}
                 <div className="flex justify-center mb-6">
                     <div className="w-24 h-24 bg-white rounded-full shadow-lg flex items-center justify-center p-4 border border-indigo-50 relative">
                         <img
-                            src="/pydah-logo.webp"
-                            alt="Pydah Logo"
+                            src="/campo-logos/campo-logo-dark-text.png"
+                            alt="Campo Logo"
                             className="w-full h-full object-contain drop-shadow"
                         />
                     </div>
@@ -80,14 +75,12 @@ const EcosystemDiagram = () => {
                 {/* SVG Layer for Connecting Lines */}
                 <svg className="absolute inset-0 w-full h-full z-10 pointer-events-none" viewBox="-500 -400 1000 800">
                     {modules.map((mod, i) => {
-                        // Determine start point on the central circle (approximate)
                         const isLeft = mod.x < 0;
                         const startX = isLeft ? -90 : 90;
-                        const startY = (mod.y / 400) * 50; // Slight vertical offset based on target Y
+                        const startY = (mod.y / 400) * 50;
 
                         return (
                             <g key={mod.id}>
-                                {/* Base Line */}
                                 <motion.path
                                     d={generatePath(startX, startY, mod.x, mod.y)}
                                     fill="none"
@@ -100,13 +93,12 @@ const EcosystemDiagram = () => {
                                     viewport={{ once: true }}
                                 />
 
-                                {/* Animated Pulse on Line */}
                                 <motion.path
                                     d={generatePath(startX, startY, mod.x, mod.y)}
                                     fill="none"
                                     stroke={mod.color}
                                     strokeWidth="3"
-                                    strokeDasharray="10 10" // Dotted effect for data flow
+                                    strokeDasharray="10 10"
                                     initial={{ pathLength: 0, strokeDashoffset: 20 }}
                                     animate={{ strokeDashoffset: 0 }}
                                     whileInView={{ pathLength: 1 }}
@@ -117,7 +109,6 @@ const EcosystemDiagram = () => {
                                     viewport={{ once: true }}
                                 />
 
-                                {/* Connection Dot at Center */}
                                 <motion.circle
                                     cx={startX}
                                     cy={startY}
@@ -147,8 +138,8 @@ const EcosystemDiagram = () => {
                     {/* Logo / Central Identity */}
                     <div className="flex flex-col items-center justify-center p-6">
                         <img
-                            src="/pydah-logo.webp"
-                            alt="Pydah Logo"
+                            src="/campo-logos/campo-logo-dark-text.png"
+                            alt="Campo Logo"
                             className="w-full h-full object-contain drop-shadow-md"
                         />
                     </div>
@@ -156,7 +147,6 @@ const EcosystemDiagram = () => {
 
                 {/* Radiant Nodes (Spokes) */}
                 <div className="absolute inset-0 z-20 pointer-events-none">
-                    {/* Container for absolute positioning relative to center */}
                     <div className="relative w-full h-full flex justify-center items-center">
                         {modules.map((mod, i) => (
                             <motion.div
@@ -165,9 +155,8 @@ const EcosystemDiagram = () => {
                                 style={{
                                     x: mod.x,
                                     y: mod.y,
-                                    // Adjust position to center the node
-                                    marginLeft: -40, // Half of width
-                                    marginTop: -40   // Half of height
+                                    marginLeft: -40,
+                                    marginTop: -40
                                 }}
                                 initial={{ scale: 0, opacity: 0 }}
                                 whileInView={{ scale: 1, opacity: 1 }}
@@ -177,15 +166,12 @@ const EcosystemDiagram = () => {
                                 onMouseLeave={() => setActiveNode(null)}
                             >
                                 <div className="flex flex-col items-center group cursor-pointer">
-                                    {/* Node Inner */}
                                     <div className="relative">
-                                        {/* Hover Glow */}
                                         <div
                                             className="absolute inset-0 rounded-full blur-xl opacity-0 group-hover:opacity-40 transition-opacity duration-300"
                                             style={{ backgroundColor: mod.color }}
                                         />
 
-                                        {/* Icon Circle */}
                                         <div
                                             className="w-20 h-20 bg-white rounded-full shadow-lg border-2 flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl"
                                             style={{ borderColor: mod.color }}
@@ -196,10 +182,8 @@ const EcosystemDiagram = () => {
                                                 strokeWidth={1.5}
                                             />
                                         </div>
-
                                     </div>
 
-                                    {/* Label */}
                                     <div className="mt-4 absolute top-full w-48 text-center pointer-events-none">
                                         <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur shadow-sm border border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-600">
                                             {mod.label}

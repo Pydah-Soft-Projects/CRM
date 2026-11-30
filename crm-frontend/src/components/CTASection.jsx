@@ -1,10 +1,9 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { useState } from 'react';
 
 const CTASection = ({ onNavigate, user }) => {
     return (
-        <section className="relative overflow-hidden" style={{
+        <section className="relative overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]" style={{
             paddingTop: 'clamp(2rem, 8vw, 6rem)',
             paddingBottom: 'clamp(2rem, 8vw, 6rem)',
         }}>
@@ -84,7 +83,7 @@ const CTASection = ({ onNavigate, user }) => {
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.4 }}
                         >
-                            Join the growing list of forward-thinking entities scaling their operations with Pydah's intelligent ecosystem.
+                            Join the growing list of forward-thinking entities scaling their operations with Campo's intelligent ecosystem.
                         </motion.p>
 
                         <InteractiveButton onClick={() => onNavigate(user ? 'portals' : 'login')} />
@@ -103,10 +102,10 @@ const InteractiveButton = ({ onClick }) => {
             transition={{ delay: 0.5, type: "spring" }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="group relative inline-flex items-center gap-3 bg-amber-400 text-amber-950 font-bold rounded-full overflow-hidden shadow-xl"
+            className="group relative inline-flex items-center gap-3 bg-amber-400 text-amber-950 font-bold rounded-full overflow-hidden shadow-xl cursor-pointer"
             style={{
-                padding: '1rem 2rem', // Reduced padding
-                fontSize: '1rem' // Slightly smaller font
+                padding: '1rem 2rem',
+                fontSize: '1rem'
             }}
             onClick={onClick}
         >

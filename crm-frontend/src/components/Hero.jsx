@@ -2,27 +2,27 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 const Hero = ({ onNavigate, user }) => {
-    // Typewriter animation rotating texts
+    // Typewriter animation rotating texts for Campo Organization
     const textSets = [
         {
             line1: "The Official",
             highlight: "CRM Platform",
-            line2: "for Pydah Organization."
+            line2: "for Campo Organization."
         },
         {
             line1: "The Unified",
             highlight: "Academic Portal",
-            line2: "for Pydah Organization."
+            line2: "for Campo Organization."
         },
         {
             line1: "The Smart",
             highlight: "Student Portal",
-            line2: "for Pydah Organization."
+            line2: "for Campo Organization."
         },
         {
             line1: "The Complete",
             highlight: "Automation System",
-            line2: "for Pydah Organization."
+            line2: "for Campo Organization."
         }
     ];
 
@@ -80,7 +80,7 @@ const Hero = ({ onNavigate, user }) => {
 
     return (
         <section
-            className="min-h-screen flex flex-col justify-between md:flex-row md:items-center relative overflow-x-hidden bg-[#F8FAFD] md:bg-[url('/Modern_CRM_Platform_Background.webp')] md:bg-cover md:bg-[position:right_center] md:bg-no-repeat pt-[98px] md:pt-[100px] pb-0 md:pb-12"
+            className="min-h-screen flex flex-col justify-between md:flex-row md:items-center relative overflow-x-hidden bg-[#F8FAFD] md:bg-[url('/Modern_CRM_Platform_Background.webp')] md:bg-cover md:bg-[position:right_center] md:bg-no-repeat pt-[98px] md:pt-[100px] pb-0 md:pb-12 font-['Plus_Jakarta_Sans',sans-serif]"
         >
             <div
                 className="section-container flex-1 flex flex-col justify-between md:grid md:grid-cols-[1fr_1.3fr] items-center w-full pt-2 md:pt-8 pb-0 md:pb-8"
@@ -105,7 +105,7 @@ const Hero = ({ onNavigate, user }) => {
                         <span>
                             {displayedLine1}
                             {isLine1Phase && (
-                                <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-indigo-500 ml-1 align-middle animate-pulse" />
+                                <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-blue-500 ml-1 align-middle animate-pulse" />
                             )}
                         </span>
                         <br className="hidden md:block" />
@@ -114,12 +114,12 @@ const Hero = ({ onNavigate, user }) => {
                                 {' '}
                                 <span
                                     className="bg-gradient-to-r bg-clip-text text-transparent animate-text-gradient inline-block"
-                                    style={{ backgroundImage: 'linear-gradient(to right, var(--color-primary) 0%, var(--color-secondary) 50%, var(--color-primary) 100%)' }}
+                                    style={{ backgroundImage: 'linear-gradient(to right, #0284c7 0%, #00C49F 50%, #0ea5e9 100%)' }}
                                 >
                                     {displayedHighlight}
                                 </span>
                                 {isHighlightPhase && (
-                                    <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-indigo-500 ml-1 align-middle animate-pulse" />
+                                    <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-blue-500 ml-1 align-middle animate-pulse" />
                                 )}
                             </>
                         )}
@@ -129,31 +129,30 @@ const Hero = ({ onNavigate, user }) => {
                                 <span>
                                     {displayedLine2}
                                     {isLine2Phase && (
-                                        <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-indigo-500 ml-1 align-middle animate-pulse" />
+                                        <span className="inline-block w-[2px] md:w-[3px] h-[0.85em] bg-blue-500 ml-1 align-middle animate-pulse" />
                                     )}
                                 </span>
                             </>
                         )}
                     </h1>
+
                     <p
-                        className="hidden md:block text-[clamp(1rem,1.8vw,1.05rem)] max-w-[500px] mx-auto md:mx-0 text-center md:text-left"
+                        className="hidden md:block text-[clamp(1rem,1.8vw,1.05rem)] max-w-[500px] mx-auto md:mx-0 text-center md:text-left text-slate-500 font-normal leading-relaxed"
                         style={{
-                            color: 'var(--color-text-muted)',
                             marginBottom: 'clamp(1.5rem, 3.5vw, 2rem)',
-                            lineHeight: '1.6'
                         }}
                     >
                         Experience the smoothness of high-performance management.
                         Automate student portals, hostels, HRMS, fees, and transport in one elegant interface.
                     </p>
-                    {/* Smarter Management Feature Card (Mobile screens only - shifted above buttons on mobile) */}
+
+                    {/* Smarter Management Feature Card (Mobile screens only) */}
                     <div
                         className="block md:hidden relative mx-auto max-w-[560px]"
                         style={{
                             marginBottom: 'clamp(2.5rem, 8vw, 3.5rem)'
                         }}
                     >
-                        {/* Top-Left Corner Accent Line */}
                         <svg
                             className="absolute -top-2 -left-2 w-7 h-7 text-blue-500 pointer-events-none"
                             viewBox="0 0 28 28"
@@ -165,7 +164,6 @@ const Hero = ({ onNavigate, user }) => {
                             <path d="M 4 18 L 4 9 C 4 6 6 4 9 4 L 18 4" />
                         </svg>
 
-                        {/* Bottom-Right Corner Accent Line (Opposite Corner) */}
                         <svg
                             className="absolute -bottom-2 -right-2 w-7 h-7 text-blue-500 pointer-events-none"
                             viewBox="0 0 28 28"
@@ -187,7 +185,7 @@ const Hero = ({ onNavigate, user }) => {
                                 </span>
                             </div>
                             <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mt-1 sm:mt-1.5">
-                                Pydah CRM helps you connect, organize and grow — all in one place.
+                                Campo CRM helps you connect, organize and grow — all in one place.
                             </p>
                         </div>
                     </div>
@@ -202,17 +200,11 @@ const Hero = ({ onNavigate, user }) => {
                             type="button"
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="text-white rounded-md font-bold whitespace-nowrap transition-all duration-200 px-4 py-2.5 sm:px-6 sm:py-3 md:px-8 md:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30"
+                            className="text-white rounded-xl font-bold whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 shadow-md"
                             style={{
-                                backgroundColor: 'var(--color-primary)',
-                                boxShadow: 'var(--shadow-soft)',
+                                backgroundColor: '#4f46e5',
+                                boxShadow: '0 10px 25px -5px rgba(79, 70, 229, 0.35)',
                                 lineHeight: '1.5'
-                            }}
-                            onMouseEnter={(e) => {
-                                e.target.style.boxShadow = '0 15px 30px -5px rgba(99, 102, 241, 0.3)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.target.style.boxShadow = 'var(--shadow-soft)';
                             }}
                             onClick={() => {
                                 if (typeof onNavigate === 'function') {
@@ -222,24 +214,12 @@ const Hero = ({ onNavigate, user }) => {
                         >
                             Get Started
                         </motion.button>
+
                         <motion.button
                             type="button"
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="rounded-md font-semibold bg-white whitespace-nowrap transition-all duration-200 px-4 py-2.5 sm:px-6 sm:py-3 md:px-8 md:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30"
-                            style={{
-                                border: '1px solid var(--color-border-soft)',
-                                color: 'var(--color-text-main)',
-                                lineHeight: '1.5'
-                            }}
-                            onMouseEnter={(e) => {
-                                e.target.style.backgroundColor = 'rgba(99, 102, 241, 0.05)';
-                                e.target.style.borderColor = 'var(--color-primary)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.target.style.backgroundColor = 'white';
-                                e.target.style.borderColor = 'var(--color-border-soft)';
-                            }}
+                            className="rounded-xl font-semibold bg-white whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 border border-slate-200 text-slate-800 hover:bg-slate-50 shadow-xs"
                             onClick={() => {
                                 if (typeof onNavigate === 'function') {
                                     onNavigate('portals');
@@ -255,7 +235,7 @@ const Hero = ({ onNavigate, user }) => {
                 <div className="block md:hidden order-2 mt-auto w-screen relative left-1/2 -translate-x-1/2 overflow-hidden -translate-y-20 sm:-translate-y-24 pointer-events-none z-0">
                     <img
                         src="/Pastel Productivity Dashboard Hero Scene.webp"
-                        alt="Pydah CRM Platform Preview"
+                        alt="Campo CRM Platform Preview"
                         className="w-full h-auto block select-none pointer-events-none"
                     />
                 </div>

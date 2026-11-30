@@ -9,7 +9,6 @@ const InstallAppModal = ({ isOpen, onClose }) => {
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
   useEffect(() => {
-    // Check if app is running in standalone mode (already installed)
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
       setIsInstalled(true);
     }
@@ -22,12 +21,10 @@ const InstallAppModal = ({ isOpen, onClose }) => {
       }).catch(() => {});
     }
 
-    // Check existing global prompt captured in index.html
     if (window.deferredInstallPrompt) {
       setDeferredPrompt(window.deferredInstallPrompt);
     }
 
-    // Listen for custom event or native beforeinstallprompt
     const handlePromptReady = (e) => {
       const prompt = e.detail || window.deferredInstallPrompt;
       setDeferredPrompt(prompt);
@@ -42,7 +39,7 @@ const InstallAppModal = ({ isOpen, onClose }) => {
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setInstalling(false);
-      setFeedbackMsg('App successfully installed!');
+      setFeedbackMsg('Campo App successfully installed!');
       setDeferredPrompt(null);
       window.deferredInstallPrompt = null;
       setTimeout(() => {
@@ -72,7 +69,7 @@ const InstallAppModal = ({ isOpen, onClose }) => {
         const choiceResult = await promptEvent.userChoice;
         if (choiceResult && choiceResult.outcome === 'accepted') {
           setIsInstalled(true);
-          setFeedbackMsg('Installation accepted! Adding to device...');
+          setFeedbackMsg('Installation accepted! Adding Campo to device...');
           setDeferredPrompt(null);
           window.deferredInstallPrompt = null;
           setTimeout(() => {
@@ -107,119 +104,74 @@ const InstallAppModal = ({ isOpen, onClose }) => {
 
   return (
     <AnimatePresence>
-      <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6"
-        style={{ boxSizing: 'border-box' }}
-      >
-        {/* Soft Backdrop */}
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 font-['Plus_Jakarta_Sans',sans-serif]">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-[#0A1128]/60 backdrop-blur-sm transition-opacity"
         />
 
-        {/* Modal Window - Responsive Light Theme with Adaptive Mobile Layout */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-          className="relative w-full max-w-[420px] bg-white rounded-3xl shadow-[0_25px_70px_-15px_rgba(0,0,0,0.22)] border border-slate-200/90 text-slate-800 overflow-hidden z-10"
-          style={{
-            padding: 'clamp(1.5rem, 4vw, 2.25rem) clamp(1rem, 3.5vw, 1.75rem)',
-            boxSizing: 'border-box'
-          }}
+          className="relative w-full max-w-[420px] bg-white rounded-3xl shadow-2xl border border-slate-200 text-slate-800 overflow-hidden z-10 p-6 sm:p-8"
         >
-          {/* Subtle Top Accent Gradient Line */}
-          <div
-            className="absolute top-0 left-0 right-0 h-1.5"
-            style={{ background: 'linear-gradient(90deg, #6366f1 0%, #0ea5e9 100%)' }}
-          />
+          {/* Top Teal Accent */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#00C49F]" />
 
-          {/* Close Button */}
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer z-20"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer z-20"
             aria-label="Close modal"
           >
-            <X size={17} />
+            <X size={16} />
           </button>
 
-          {/* App Header & Logo */}
           <div className="flex flex-col items-center text-center">
-            {/* App Logo */}
-            <div className="relative" style={{ marginBottom: '1rem' }}>
-              <div
-                className="rounded-3xl bg-slate-50 shadow-sm border border-slate-200/90 flex items-center justify-center"
-                style={{ width: '82px', height: '82px', padding: '9px' }}
-              >
+            {/* Campo App Logo */}
+            <div className="relative mb-4">
+              <div className="w-20 h-20 rounded-3xl bg-slate-50 border border-slate-200/90 shadow-sm flex items-center justify-center p-3">
                 <img
-                  src="/CRM-APP-logo.png"
-                  alt="Pydah CRM App Logo"
+                  src="/campo-logos/campo-logo-dark-text.png"
+                  alt="Campo Logo"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <div
-                className="absolute -bottom-1 -right-1 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider"
-                style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #0284c7 100%)' }}
-              >
+              <div className="absolute -bottom-1 -right-1 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-md uppercase tracking-wider bg-[#00C49F]">
                 APP
               </div>
             </div>
 
-            {/* Title */}
-            <h3
-              className="font-extrabold text-slate-900 tracking-tight text-center"
-              style={{
-                fontSize: 'clamp(1.2rem, 3.2vw, 1.45rem)',
-                lineHeight: '1.25',
-                marginBottom: '0.875rem'
-              }}
-            >
-              Install Pydah CRM
+            <h3 className="font-extrabold text-[#0A1128] tracking-tight text-xl mb-3">
+              Install Campo App
             </h3>
 
-            {/* Feature Pills - Auto-adapting, cleanly wraps if needed on narrow mobile screens */}
-            <div
-              className="flex flex-wrap items-center justify-center w-full"
-              style={{ gap: '0.375rem', marginBottom: '1.5rem', maxWidth: '100%' }}
-            >
-              <span
-                className="rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center font-semibold shrink-0"
-                style={{ padding: '0.3rem 0.55rem', fontSize: '11px', gap: '0.25rem' }}
-              >
-                <Sparkles size={12} className="text-indigo-600 shrink-0" />
+            <div className="flex flex-wrap items-center justify-center gap-1.5 mb-6">
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center gap-1 font-semibold px-2.5 py-1 text-[11px]">
+                <Sparkles size={12} className="text-emerald-600" />
                 <span>Offline Ready</span>
               </span>
-              <span
-                className="rounded-full bg-sky-50 border border-sky-200 text-sky-700 flex items-center font-semibold shrink-0"
-                style={{ padding: '0.3rem 0.55rem', fontSize: '11px', gap: '0.25rem' }}
-              >
-                <Monitor size={12} className="text-sky-600 shrink-0" />
+              <span className="rounded-full bg-sky-50 border border-sky-200 text-sky-700 flex items-center gap-1 font-semibold px-2.5 py-1 text-[11px]">
+                <Monitor size={12} className="text-sky-600" />
                 <span>Desktop & Mobile</span>
               </span>
-              <span
-                className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center font-semibold shrink-0"
-                style={{ padding: '0.3rem 0.55rem', fontSize: '11px', gap: '0.25rem' }}
-              >
-                <CheckCircle size={12} className="text-emerald-600 shrink-0" />
+              <span className="rounded-full bg-slate-100 border border-slate-200 text-[#0A1128] flex items-center gap-1 font-semibold px-2.5 py-1 text-[11px]">
+                <CheckCircle size={12} className="text-[#00C49F]" />
                 <span>Instant SSO</span>
               </span>
             </div>
           </div>
 
-          {/* Action Area */}
           <div>
             {isInstalled ? (
-              <div
-                className="rounded-2xl bg-emerald-50 border border-emerald-200 text-center"
-                style={{ padding: '1rem 1.25rem' }}
-              >
-                <CheckCircle size={24} className="text-emerald-600 mx-auto" style={{ marginBottom: '0.4rem' }} />
-                <p className="font-bold text-emerald-800 text-sm">Pydah CRM Is Already Installed!</p>
-                <p className="text-emerald-600 text-xs" style={{ marginTop: '0.25rem' }}>
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 text-center p-4">
+                <CheckCircle size={24} className="text-emerald-600 mx-auto mb-1.5" />
+                <p className="font-bold text-emerald-800 text-sm">Campo App Is Already Installed!</p>
+                <p className="text-emerald-600 text-xs mt-1">
                   Launch it anytime directly from your desktop or home screen.
                 </p>
               </div>
@@ -227,47 +179,31 @@ const InstallAppModal = ({ isOpen, onClose }) => {
               <button
                 onClick={handleInstallClick}
                 disabled={installing}
-                className="w-full rounded-2xl font-bold flex items-center justify-center transition-all transform active:scale-[0.98] cursor-pointer shadow-lg hover:brightness-105"
-                style={{
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #0284c7 100%)',
-                  color: '#ffffff',
-                  padding: '0.875rem 1.25rem',
-                  fontSize: 'clamp(0.875rem, 2.5vw, 0.95rem)',
-                  gap: '0.5rem',
-                  boxShadow: '0 12px 28px -6px rgba(79, 70, 229, 0.45)'
-                }}
+                className="w-full rounded-2xl font-bold flex items-center justify-center gap-2 p-3.5 text-sm bg-[#0A1128] hover:bg-[#15233e] text-white shadow-lg shadow-slate-900/15 cursor-pointer transition-all active:scale-[0.98]"
               >
                 {installing ? (
                   <>
                     <Loader2 size={18} className="animate-spin text-white" />
-                    <span className="text-white">Installing Pydah CRM...</span>
+                    <span>Installing Campo App...</span>
                   </>
                 ) : (
                   <>
-                    <Download size={18} className="text-white" />
-                    <span className="text-white">Install Pydah CRM App</span>
+                    <Download size={18} className="text-[#00C49F]" />
+                    <span>Install Campo App</span>
                   </>
                 )}
               </button>
             )}
 
-            {/* User Feedback Message (if any) */}
             {feedbackMsg && (
-              <div
-                className="rounded-xl bg-slate-50 border border-slate-200 text-center font-medium text-slate-700"
-                style={{ marginTop: '0.75rem', padding: '0.625rem 0.75rem', fontSize: '0.8125rem' }}
-              >
+              <div className="rounded-xl bg-slate-50 border border-slate-200 text-center font-medium text-slate-700 mt-3 p-2.5 text-xs">
                 {feedbackMsg}
               </div>
             )}
           </div>
 
-          {/* Footer Branding Note */}
-          <div
-            className="text-center text-slate-400 font-medium"
-            style={{ marginTop: '1.25rem', fontSize: '0.6875rem', letterSpacing: '0.02em' }}
-          >
-            Pydah Educational Academy &bull; Secure Progressive Web App
+          <div className="text-center text-slate-400 font-medium mt-5 text-[11px]">
+            Campo Campus Intelligence &bull; Secure Progressive Web App
           </div>
         </motion.div>
       </div>

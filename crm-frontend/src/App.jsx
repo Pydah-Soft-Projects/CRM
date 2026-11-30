@@ -189,10 +189,16 @@ function App() {
       <main>
         {currentPage === 'home' ? (
           <>
-            <Hero onNavigate={handleNavigate} user={user} />
+            <Hero
+              onNavigate={handleNavigate}
+              user={user}
+            />
             <AboutUsSection />
             <FeaturesSection />
-            <CTASection onNavigate={handleNavigate} user={user} />
+            <CTASection
+              onNavigate={handleNavigate}
+              user={user}
+            />
           </>
         ) : currentPage === 'login' ? (
           <Login
@@ -213,7 +219,9 @@ function App() {
         ) : null}
       </main>
 
-      <Footer onOpenInstall={() => setShowInstallModal(true)} />
+      <Footer
+        onOpenInstall={() => setShowInstallModal(true)}
+      />
 
       <InstallAppModal
         isOpen={showInstallModal}

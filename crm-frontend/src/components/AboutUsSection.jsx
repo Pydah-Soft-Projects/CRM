@@ -12,7 +12,7 @@ const AboutUsSection = () => {
     const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
     return (
-        <section ref={containerRef} id="about" className="relative" style={{
+        <section ref={containerRef} id="about" className="relative font-['Plus_Jakarta_Sans',sans-serif]" style={{
             paddingTop: 'clamp(3rem, 10vw, 8rem)',
             paddingBottom: 'clamp(3rem, 10vw, 8rem)',
         }}>

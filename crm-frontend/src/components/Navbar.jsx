@@ -1,10 +1,9 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Users, Home, ClipboardCheck, UserCircle, CreditCard, Box, Layout, Bus, ReceiptText, LogOut, User, BookOpen, UserPlus, UserCheck } from 'lucide-react';
+import { Menu, X, ChevronDown, Users, Home, ClipboardCheck, UserCircle, CreditCard, Box, Bus, ReceiptText, LogOut, BookOpen, UserPlus, UserCheck } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 const solutions = [
-
   {
     title: 'Admission Portal',
     desc: 'Next-generation enrollment and lead management.',
@@ -116,28 +115,17 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
   };
 
   return (
-    <nav className="glass fixed top-0 w-full z-[1000] border-b" style={{ borderColor: 'var(--color-border-soft)', paddingTop: 'clamp(1rem, 2.5vw, 1.25rem)', paddingBottom: 'clamp(1rem, 2.5vw, 1.25rem)' }}>
+    <nav className="glass fixed top-0 w-full z-[1000] border-b font-['Plus_Jakarta_Sans',sans-serif]" style={{ borderColor: 'var(--color-border-soft)', paddingTop: 'clamp(1rem, 2.5vw, 1.25rem)', paddingBottom: 'clamp(1rem, 2.5vw, 1.25rem)' }}>
       <div className="section-container flex justify-between items-center">
         <div
-          className="flex items-center gap-2 sm:gap-3 cursor-pointer"
+          className="flex items-center cursor-pointer"
           onClick={() => onNavigate(user ? 'portals' : 'home')}
         >
           <img
-            src="/pydah-logo.webp"
-            alt="Pydah Logo"
-            className="h-[clamp(30px,3.5vw,40px)] w-auto"
+            src="/campo-logos/campo-logo-dark-text.png"
+            alt="Campo Logo"
+            className="h-[clamp(32px,3.8vw,42px)] w-auto object-contain"
           />
-          <span
-            className="font-extrabold text-base sm:text-lg md:text-xl tracking-tight whitespace-nowrap bg-clip-text text-transparent"
-            style={{
-              backgroundImage: 'linear-gradient(110deg, #0f172a 0%, #1e293b 30%, #38bdf8 45%, #ffffff 50%, #38bdf8 55%, #1e293b 70%, #0f172a 100%)',
-              backgroundSize: '250% 100%',
-              display: 'inline-block',
-              animation: 'text-shine 3.5s linear infinite reverse',
-            }}
-          >
-            Pydah CRM
-          </span>
         </div>
 
         {/* Desktop Menu */}
@@ -152,7 +140,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               paddingLeft: 'clamp(0.5rem, 1.2vw, 0.625rem)',
               paddingRight: 'clamp(0.5rem, 1.2vw, 0.625rem)'
             }}
-            onMouseEnter={(e) => e.target.style.color = 'var(--color-primary)'}
+            onMouseEnter={(e) => e.target.style.color = '#4f46e5'}
             onMouseLeave={(e) => e.target.style.color = 'var(--color-text-muted)'}
             onClick={(e) => {
               e.preventDefault();
@@ -169,9 +157,9 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
             onMouseLeave={handleMmLeave}
           >
             <button
-              className="font-medium flex items-center transition-colors duration-200"
+              className="font-medium flex items-center transition-colors duration-200 cursor-pointer"
               style={{
-                color: isMegaMenuOpen ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                color: isMegaMenuOpen ? '#4f46e5' : 'var(--color-text-muted)',
                 gap: 'clamp(0.375rem, 0.8vw, 0.5rem)',
                 paddingTop: 'clamp(0.5rem, 1.2vw, 0.625rem)',
                 paddingBottom: 'clamp(0.5rem, 1.2vw, 0.625rem)',
@@ -268,7 +256,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               paddingLeft: 'clamp(0.5rem, 1.2vw, 0.625rem)',
               paddingRight: 'clamp(0.5rem, 1.2vw, 0.625rem)'
             }}
-            onMouseEnter={(e) => e.target.style.color = 'var(--color-primary)'}
+            onMouseEnter={(e) => e.target.style.color = '#4f46e5'}
             onMouseLeave={(e) => e.target.style.color = 'var(--color-text-muted)'}
           >
             About Us
@@ -288,7 +276,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               e.currentTarget.style.backgroundColor = '#ffffff';
             }}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-blue-600 transition-all font-bold text-xs cursor-pointer shadow-xs"
-            title="Download & Install Pydah CRM App"
+            title="Download & Install Campo CRM App"
           >
             <img src="/CRM-APP-logo.png" alt="App Logo" className="w-4 h-4 rounded-xs object-contain" />
             <span className="font-bold tracking-tight text-blue-600">Download App</span>
@@ -327,7 +315,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                 onClick={() => onNavigate('portals')}
                 className="text-white rounded-md font-semibold text-xs sm:text-sm cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--color-primary)',
+                  backgroundColor: '#4f46e5',
                   boxShadow: 'var(--shadow-soft)',
                   paddingLeft: '1.25rem',
                   paddingRight: '1.25rem',
@@ -354,7 +342,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               onClick={() => onNavigate('login')}
               className="text-white rounded-md font-bold text-xs sm:text-sm cursor-pointer"
               style={{
-                backgroundColor: 'var(--color-primary)',
+                backgroundColor: '#4f46e5',
                 boxShadow: 'var(--shadow-soft)',
                 paddingLeft: '1.5rem',
                 paddingRight: '1.5rem',
@@ -417,165 +405,88 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
       </div>
 
       {/* Mobile Menu */}
-      {
-        isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="fixed bg-white border rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.15)] z-[999]"
-            style={{
-              borderColor: 'var(--color-border-soft)',
-              top: 'clamp(70px, 12vw, 80px)',
-              right: 'clamp(0.75rem, 2.5vw, 1rem)',
-              width: 'clamp(285px, 85vw, 325px)',
-              maxHeight: 'calc(100vh - clamp(85px, 14vw, 95px))',
-              overflowY: 'auto',
-              overflowX: 'hidden',
-              WebkitOverflowScrolling: 'touch',
-              paddingTop: 'clamp(0.875rem, 2vw, 1.125rem)',
-              paddingBottom: 'clamp(0.875rem, 2vw, 1.125rem)',
-              paddingLeft: 'clamp(0.875rem, 2.5vw, 1rem)',
-              paddingRight: 'clamp(0.875rem, 2.5vw, 1rem)'
-            }}
-          >
-            <div className="flex flex-col w-full" style={{ gap: 'clamp(0.5rem, 1.5vw, 0.625rem)', minHeight: 'min-content', width: '100%' }}>
-              {/* Top Row: Left Side (Profile Image & Go to My Portals) + Right Side (Home, Our Portals, About Us) */}
-              <div className="flex justify-between items-start gap-2.5 w-full">
-                {/* Left Side: Profile Image & Go to My Portals */}
-                {user ? (
-                  <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-1">
-                    <div className="flex items-center gap-1.5 p-1 bg-slate-50/80 rounded-lg">
-                      {user.profilePhoto ? (
-                        <img
-                          src={user.profilePhoto}
-                          alt={user.name || user.username || 'User'}
-                          className="w-7 h-7 rounded-full object-cover shrink-0 border border-indigo-300 shadow-xs"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            if (e.currentTarget.nextSibling) {
-                              e.currentTarget.nextSibling.style.display = 'flex';
-                            }
-                          }}
-                        />
-                      ) : null}
-                      <div
-                        className={`w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 ${user.profilePhoto ? 'hidden' : ''}`}
-                      >
-                        {(user.name || user.username || 'U').charAt(0).toUpperCase()}
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[11px] font-bold text-slate-800 truncate">{user.name || user.username}</span>
-                      </div>
+      {isMobileMenuOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="fixed bg-white border rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.15)] z-[999]"
+          style={{
+            borderColor: 'var(--color-border-soft)',
+            top: 'clamp(70px, 12vw, 80px)',
+            right: 'clamp(0.75rem, 2.5vw, 1rem)',
+            width: 'clamp(285px, 85vw, 325px)',
+            maxHeight: 'calc(100vh - clamp(85px, 14vw, 95px))',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            WebkitOverflowScrolling: 'touch',
+            paddingTop: 'clamp(0.875rem, 2vw, 1.125rem)',
+            paddingBottom: 'clamp(0.875rem, 2vw, 1.125rem)',
+            paddingLeft: 'clamp(0.875rem, 2.5vw, 1rem)',
+            paddingRight: 'clamp(0.875rem, 2.5vw, 1rem)'
+          }}
+        >
+          <div className="flex flex-col w-full" style={{ gap: 'clamp(0.5rem, 1.5vw, 0.625rem)', minHeight: 'min-content', width: '100%' }}>
+            {/* Top Row: Left Side + Right Side */}
+            <div className="flex justify-between items-start gap-2.5 w-full">
+              {user ? (
+                <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-1">
+                  <div className="flex items-center gap-1.5 p-1 bg-slate-50/80 rounded-lg">
+                    {user.profilePhoto ? (
+                      <img
+                        src={user.profilePhoto}
+                        alt={user.name || user.username || 'User'}
+                        className="w-7 h-7 rounded-full object-cover shrink-0 border border-indigo-300 shadow-xs"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          if (e.currentTarget.nextSibling) {
+                            e.currentTarget.nextSibling.style.display = 'flex';
+                          }
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className={`w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 ${user.profilePhoto ? 'hidden' : ''}`}
+                    >
+                      {(user.name || user.username || 'U').charAt(0).toUpperCase()}
                     </div>
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[10px] w-full"
-                      style={{
-                        backgroundColor: 'var(--color-primary)',
-                        boxShadow: 'var(--shadow-soft)',
-                      }}
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        onNavigate('portals');
-                      }}
-                    >
-                      Go to My Portals
-                    </motion.button>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[11px] font-bold text-slate-800 truncate">{user.name || user.username}</span>
+                    </div>
                   </div>
-                ) : (
-                  <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-1">
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[11px] w-full"
-                      style={{
-                        backgroundColor: 'var(--color-primary)',
-                        boxShadow: 'var(--shadow-soft)',
-                      }}
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        onNavigate('login');
-                      }}
-                    >
-                      Sign In
-                    </motion.button>
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        onOpenInstall?.();
-                      }}
-                      style={{
-                        border: '1.5px solid #2563eb',
-                        backgroundColor: 'rgba(239, 246, 255, 0.7)'
-                      }}
-                      className="w-full py-1.5 px-1.5 rounded-lg hover:bg-blue-100 transition-all flex items-center justify-center gap-1.5 text-blue-600 font-bold text-[10px] cursor-pointer shadow-xs"
-                    >
-                      <img src="/CRM-APP-logo.png" alt="App Logo" className="w-3.5 h-3.5 rounded-xs object-contain" />
-                      <span className="truncate">Download & Install App</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* Right Side: Home, Our Portals, About Us */}
-                <div className="flex flex-col items-start shrink-0 pl-1" style={{ gap: '0.2rem' }}>
-                  <a
-                    href="#home"
-                    className="font-medium text-sm text-left"
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[10px] w-full"
                     style={{
-                      color: 'var(--color-text-muted)',
-                      fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
-                      paddingTop: '0.15rem',
-                      paddingBottom: '0.15rem'
+                      backgroundColor: '#4f46e5',
+                      boxShadow: 'var(--shadow-soft)',
                     }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setIsMobileMenuOpen(false);
-                      onNavigate('home');
-                    }}
-                  >
-                    Home
-                  </a>
-
-                  <button
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       onNavigate('portals');
                     }}
-                    className="font-medium text-sm flex items-center justify-start bg-transparent border-none cursor-pointer text-left"
-                    style={{
-                      color: 'var(--color-text-muted)',
-                      fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
-                      paddingTop: '0.15rem',
-                      paddingBottom: '0.15rem'
-                    }}
                   >
-                    Our Portals
-                  </button>
-
-                  <a
-                    href="#about"
-                    className="font-medium text-sm text-left"
+                    Go to My Portals
+                  </motion.button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-1">
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[11px] w-full"
                     style={{
-                      color: 'var(--color-text-muted)',
-                      fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
-                      paddingTop: '0.15rem',
-                      paddingBottom: '0.15rem'
+                      backgroundColor: '#4f46e5',
+                      boxShadow: 'var(--shadow-soft)',
                     }}
                     onClick={() => {
                       setIsMobileMenuOpen(false);
-                      onNavigate('home');
+                      onNavigate('login');
                     }}
                   >
-                    About Us
-                  </a>
-                </div>
-              </div>
-
-              {/* Download App & Sign Out Section - Only rendered when logged in */}
-              {user && (
-                <div className="flex flex-col gap-1.5 w-full pt-1.5 border-t border-slate-100">
+                    Sign In
+                  </motion.button>
                   <button
                     onClick={() => {
                       setIsMobileMenuOpen(false);
@@ -585,37 +496,110 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                       border: '1.5px solid #2563eb',
                       backgroundColor: 'rgba(239, 246, 255, 0.7)'
                     }}
-                    className="w-full py-1.5 px-2.5 rounded-lg hover:bg-blue-100 transition-all flex items-center justify-center gap-1.5 text-blue-600 font-bold text-[11px] cursor-pointer shadow-xs"
+                    className="w-full py-1.5 px-1.5 rounded-lg hover:bg-blue-100 transition-all flex items-center justify-center gap-1.5 text-blue-600 font-bold text-[10px] cursor-pointer shadow-xs"
                   >
-                    <img src="/CRM-APP-logo.png" alt="App Logo" className="w-4 h-4 rounded-xs object-contain" />
-                    <span>Download & Install App</span>
+                    <img src="/CRM-APP-logo.png" alt="App Logo" className="w-3.5 h-3.5 rounded-xs object-contain" />
+                    <span className="truncate">Download & Install App</span>
                   </button>
-
-                  {onLogout && (
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        setShowLogoutModal(true);
-                      }}
-                      className="w-full py-1.5 rounded-lg border border-red-200 text-red-600 font-bold text-[11px] flex items-center justify-center gap-1.5 hover:bg-red-50 cursor-pointer"
-                    >
-                      <LogOut size={12} />
-                      <span>Sign Out</span>
-                    </button>
-                  )}
                 </div>
               )}
-            </div>
-          </motion.div>
-        )
-      }
 
-      {/* Sign Out Confirmation Modal - Rendered at document.body level for perfect centering across all views */}
+              {/* Right Side: Home, Our Portals, About Us */}
+              <div className="flex flex-col items-start shrink-0 pl-1" style={{ gap: '0.2rem' }}>
+                <a
+                  href="#home"
+                  className="font-medium text-sm text-left"
+                  style={{
+                    color: 'var(--color-text-muted)',
+                    fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
+                    paddingTop: '0.15rem',
+                    paddingBottom: '0.15rem'
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setIsMobileMenuOpen(false);
+                    onNavigate('home');
+                  }}
+                >
+                  Home
+                </a>
+
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onNavigate('portals');
+                  }}
+                  className="font-medium text-sm flex items-center justify-start bg-transparent border-none cursor-pointer text-left"
+                  style={{
+                    color: 'var(--color-text-muted)',
+                    fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
+                    paddingTop: '0.15rem',
+                    paddingBottom: '0.15rem'
+                  }}
+                >
+                  Our Portals
+                </button>
+
+                <a
+                  href="#about"
+                  className="font-medium text-sm text-left"
+                  style={{
+                    color: 'var(--color-text-muted)',
+                    fontSize: 'clamp(0.8125rem, 2vw, 0.875rem)',
+                    paddingTop: '0.15rem',
+                    paddingBottom: '0.15rem'
+                  }}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onNavigate('home');
+                  }}
+                >
+                  About Us
+                </a>
+              </div>
+            </div>
+
+            {/* Download App & Sign Out Section - Only rendered when logged in */}
+            {user && (
+              <div className="flex flex-col gap-1.5 w-full pt-1.5 border-t border-slate-100">
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onOpenInstall?.();
+                  }}
+                  style={{
+                    border: '1.5px solid #2563eb',
+                    backgroundColor: 'rgba(239, 246, 255, 0.7)'
+                  }}
+                  className="w-full py-1.5 px-2.5 rounded-lg hover:bg-blue-100 transition-all flex items-center justify-center gap-1.5 text-blue-600 font-bold text-[11px] cursor-pointer shadow-xs"
+                >
+                  <img src="/CRM-APP-logo.png" alt="App Logo" className="w-4 h-4 rounded-xs object-contain" />
+                  <span>Download & Install App</span>
+                </button>
+
+                {onLogout && (
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setShowLogoutModal(true);
+                    }}
+                    className="w-full py-1.5 rounded-lg border border-red-200 text-red-600 font-bold text-[11px] flex items-center justify-center gap-1.5 hover:bg-red-50 cursor-pointer"
+                  >
+                    <LogOut size={12} />
+                    <span>Sign Out</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Logout Confirmation Modal */}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showLogoutModal && (
             <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 overflow-y-auto">
-              {/* Backdrop */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -623,8 +607,6 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                 onClick={() => setShowLogoutModal(false)}
                 className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer"
               />
-
-              {/* Modal Dialog */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 15 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -649,7 +631,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                       Sign Out Confirmation
                     </h3>
                     <p className="hidden sm:block text-slate-500 text-xs sm:text-sm mt-1 sm:mt-1.5 leading-relaxed">
-                      Are you sure you want to sign out of your Pydah CRM session?
+                      Are you sure you want to sign out of your Campo CRM session?
                     </p>
                   </div>
                 </div>
@@ -682,7 +664,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
         </AnimatePresence>,
         document.body
       )}
-    </nav >
+    </nav>
   );
 };
 

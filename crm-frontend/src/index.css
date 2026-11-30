@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap');
 @import "tailwindcss";
 
 /* Tailwind v4 Theme Configuration - Using @theme directive */
@@ -7,9 +7,11 @@
   --color-primary: #6366f1;
   --color-primary-light: #818cf8;
   --color-secondary: #0ea5e9;
+  --color-campo-navy: #0a1128;
+  --color-campo-teal: #00c49f;
   --color-bg-cloud: #f8fafc;
   --color-bg-white: #ffffff;
-  --color-text-main: #1e293b;
+  --color-text-main: #0a1128;
   --color-text-muted: #64748b;
   --color-border-soft: #e2e8f0;
 

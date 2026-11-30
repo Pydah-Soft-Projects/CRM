@@ -3,7 +3,7 @@ import CloudIllustrations from './CloudIllustrations';
 
 const FeaturesSection = () => {
     return (
-        <section id="features" className="relative bg-gradient-to-b from-white to-slate-50" style={{
+        <section id="features" className="relative bg-gradient-to-b from-white to-slate-50 font-['Plus_Jakarta_Sans',sans-serif]" style={{
             paddingTop: 'clamp(2rem, 8vw, 6rem)',
             paddingBottom: 'clamp(2rem, 8vw, 6rem)',
             overflowX: 'hidden'
@@ -42,7 +42,6 @@ const FeaturesSection = () => {
 
                 {/* Diagram Container */}
                 <div className="relative w-full">
-                    {/* The Diagram Component - Self-responsive now */}
                     <CloudIllustrations />
                 </div>
             </div>

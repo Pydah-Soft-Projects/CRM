@@ -33,10 +33,10 @@ const Footer = ({ onOpenInstall }) => {
     ];
 
     return (
-        <footer className="w-full relative bg-[#07090E] text-white pt-8 sm:pt-20 pb-10 border-t-[4px] border-indigo-500 overflow-hidden">
+        <footer id="contact" className="w-full relative bg-[#07090E] text-white pt-8 sm:pt-20 pb-10 border-t-[4px] border-indigo-500 overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]">
             <div className="w-full px-6 sm:px-12 lg:px-20 flex flex-col justify-between">
                 
-                {/* Top Section: 4 Columns (2 cols on mobile for Quick Links & Cloud Portals side-by-side) */}
+                {/* Top Section: 4 Columns */}
                 <div className="w-full grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-14 gap-y-10 pt-0 sm:pt-4 pb-12">
 
                     {/* Brand Column */}
@@ -74,12 +74,12 @@ const Footer = ({ onOpenInstall }) => {
                             >
                                 <img
                                     src="/CRM-APP-logo.png"
-                                    alt="Pydah CRM App Logo"
+                                    alt="Campo CRM App Logo"
                                     className="w-10 h-10 rounded-xl object-contain bg-slate-900 p-1 border border-white/10 shrink-0 group-hover:scale-105 transition-transform"
                                 />
                                 <div className="min-w-0">
                                     <div className="text-[10px] uppercase font-bold tracking-wider text-indigo-400">PWA App Available</div>
-                                    <div className="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">Download Pydah CRM</div>
+                                    <div className="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">Download Campo CRM</div>
                                 </div>
                             </button>
                         </div>
@@ -104,7 +104,7 @@ const Footer = ({ onOpenInstall }) => {
                         </ul>
                     </div>
 
-                    {/* Cloud Portals Column - placed on the right side of Quick Links on mobile */}
+                    {/* Cloud Portals Column */}
                     <div className="col-span-1">
                         <h4 className="text-base font-semibold text-white mb-4 sm:mb-6 md:mb-7 tracking-wide">
                             Cloud Portals
@@ -131,7 +131,7 @@ const Footer = ({ onOpenInstall }) => {
                             <li className="flex gap-3 items-start">
                                 <MapPin size={18} className="text-indigo-400 shrink-0 mt-0.5" />
                                 <span className="text-slate-300 leading-relaxed text-sm">
-                                    Kakinada – Yanam Road, Patavala, Tallarevu (M), Kakinada District, Andhra Pradesh, India Pincode 533461
+                                    Campus Intelligence Hub, India &bull; Serving educational institutions
                                 </span>
                             </li>
                             <li className="flex gap-3 items-center">
@@ -141,27 +141,27 @@ const Footer = ({ onOpenInstall }) => {
                             <li className="flex gap-3 items-center">
                                 <Mail size={18} className="text-indigo-400 shrink-0" />
                                 <a
-                                    href="mailto:team@pydahsoft.in"
+                                    href="mailto:team@campo.in"
                                     className="text-slate-300 hover:text-indigo-400 transition-colors duration-200 text-sm"
                                 >
-                                    team@pydahsoft.in
+                                    team@campo.in
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </div>
 
-                {/* Massive Brand Name Display (Antigravity Style) */}
+                {/* Massive Brand Name Display */}
                 <div className="w-full text-center select-none overflow-hidden my-6 md:my-10">
                     <h2 className="text-[13vw] font-black tracking-tighter leading-none text-white whitespace-nowrap block">
                         PYDAH<span className="text-indigo-500">SOFT</span>
                     </h2>
                 </div>
 
-                {/* Bottom Bar: Divider, Copyright & Legal Links */}
+                {/* Bottom Bar */}
                 <div className="w-full pt-8 pb-4 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400 font-medium">
                     <p>
-                        © {new Date().getFullYear()} PYDAH SOFT. All Rights Reserved.
+                        &copy; {new Date().getFullYear()} PYDAH SOFT. All Rights Reserved.
                     </p>
                     <div className="flex gap-6 sm:gap-8 items-center">
                         <a href="#" className="hover:text-indigo-400 transition-colors duration-200">Terms of Service</a>
