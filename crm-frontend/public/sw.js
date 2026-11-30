@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pydah-crm-v7';
+const CACHE_NAME = 'campo-crm-v12';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
