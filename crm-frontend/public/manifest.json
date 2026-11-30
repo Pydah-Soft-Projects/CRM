@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "short_name": "Pydah CRM",
-  "name": "Pydah Organization CRM",
-  "description": "Unified Campus Applications & Portals Ecosystem - Pydah Educational Organization",
+  "short_name": "Campo CRM",
+  "name": "Campo Organization CRM",
+  "description": "Unified Campus Applications & Portals Ecosystem - Campo Organization",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
