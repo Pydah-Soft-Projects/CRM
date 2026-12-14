@@ -131,6 +131,9 @@ function App() {
         if (isLocal && portalInfo.portalId === 'library-management') {
           redirectUrl = import.meta.env.VITE_LIBRARY_PORTAL_URL || 'http://localhost:5180/login';
         }
+        if (isLocal && portalInfo.portalId === 'maintenance-portal') {
+          redirectUrl = import.meta.env.VITE_MAINTENANCE_PORTAL_URL || 'http://localhost:5174/login';
+        }
 
         // Special logic for Student Portal (staff vs student entrypoint)
         if (portalInfo.portalId === 'student-portal') {

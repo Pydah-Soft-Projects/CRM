@@ -9,12 +9,14 @@ import {
   validateCredentialsForSAMS,
   validateCredentialsForCRT,
   validateCredentialsForLibrary,
+  validateCredentialsForMaintenance,
   generatePortalToken, 
   getCRMUserForVerify,
   discoverUserPortals
 } from '../services/auth.service.js';
 import { getCRTUserById, findCRTUser } from '../services/crt.service.js';
 import { getLibraryUserById, findLibraryUser } from '../services/library.service.js';
+import { getMaintenanceUserById, findMaintenanceUser } from '../services/maintenance.service.js';
 import { generateToken, verifyToken as verifyJWTToken } from '../services/token.service.js';
 import { findHRMSUserByEmail, checkIsHRMSSuperAdmin } from '../services/hrms.service.js';
 import { findHostelUserForVerify } from '../services/hostel.service.js';
@@ -122,6 +124,8 @@ export const login = async (req, res, next) => {
       user = await validateCredentialsForCRT(username, password);
     } else if (portalId === PORTAL_IDS.LIBRARY_MANAGEMENT || portalId === 'library-management' || portalId === 'library') {
       user = await validateCredentialsForLibrary(username, password);
+    } else if (portalId === PORTAL_IDS.MAINTENANCE_PORTAL || portalId === 'maintenance-portal' || portalId === 'maintenance') {
+      user = await validateCredentialsForMaintenance(username, password);
     } else {
       user = await validateCredentials(username, password, role);
     }
@@ -1273,6 +1277,95 @@ export const verifyToken = async (req, res, next) => {
       });
     }
 
+    // 6.6.7 For Maintenance & Support Portal: resolve to user in maintenance_db.users
+    if (decoded.portalId === PORTAL_IDS.MAINTENANCE_PORTAL || decoded.portalId === 'maintenance-portal' || decoded.portalId === 'maintenance') {
+      const isMasterAdmin = isSuperAdmin;
+
+      if (decoded.databaseSource === 'maintenance' && decoded.userId) {
+        const maintDoc = await getMaintenanceUserById(decoded.userId);
+        if (maintDoc) {
+          return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            valid: true,
+            data: {
+              userId: maintDoc.id,
+              name: maintDoc.name,
+              username: maintDoc.username,
+              email: maintDoc.email,
+              phone: maintDoc.phone,
+              employeeId: maintDoc.employeeId || null,
+              hrmsId: maintDoc.hrms_id || null,
+              role: isMasterAdmin ? 'super_admin' : (maintDoc.role || 'worker'),
+              isSuperAdmin: isMasterAdmin,
+              databaseSource: 'maintenance',
+              isActive: maintDoc.isActive,
+              ...baseData
+            }
+          });
+        }
+      }
+
+      const targetEmp = decoded.employeeId || crmUser?.employeeId || (/^\d+$/.test(username) && !/^\d{10}$/.test(username) ? username : null);
+      const lookupPhone = decoded.phone || crmUser?.phone || (/^\d{10}$/.test(username) ? username : null);
+      const maintenanceUser = await findMaintenanceUser({
+        userId: decoded.userId,
+        hrmsId: crmUser?.hrms_id || decoded.hrmsId || (/^[0-9a-fA-F]{24}$/.test(String(decoded.userId || '')) ? String(decoded.userId) : null),
+        email: email || decoded.email,
+        empNo: targetEmp,
+        username: identifier,
+        phone: lookupPhone
+      });
+
+      if (maintenanceUser) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: maintenanceUser.id,
+            name: maintenanceUser.name,
+            username: maintenanceUser.username,
+            email: maintenanceUser.email,
+            phone: maintenanceUser.phone,
+            employeeId: maintenanceUser.employeeId || targetEmp || null,
+            hrmsId: maintenanceUser.hrms_id || null,
+            role: isMasterAdmin ? 'super_admin' : (maintenanceUser.role || 'worker'),
+            isSuperAdmin: isMasterAdmin,
+            databaseSource: 'maintenance',
+            isActive: maintenanceUser.isActive,
+            ...baseData
+          }
+        });
+      }
+
+      if (isMasterAdmin) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: String(decoded.userId || 'superadmin'),
+            name: crmUser?.name || 'Super Admin',
+            username: username || 'superadmin',
+            email: email || decoded.email || null,
+            phone: lookupPhone || null,
+            employeeId: targetEmp || null,
+            hrmsId: crmUser?.hrms_id || (/^[0-9a-fA-F]{24}$/.test(String(decoded.userId || '')) ? String(decoded.userId) : null),
+            role: 'super_admin',
+            isSuperAdmin: true,
+            databaseSource: decoded.databaseSource || 'hrms',
+            isActive: true,
+            ...baseData
+          }
+        });
+      }
+
+      console.warn(`[VerifyToken] Access Denied: User ${decoded.userId} (${email || username}) has no active account in Maintenance Portal`);
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
+        success: false,
+        valid: false,
+        message: 'User does not have an active account in Maintenance Portal'
+      });
+    }
+
     // 6.7. For SAMS (Labour Management): Resolve SystemUser from SAMS MongoDB or provide auto-provision payload
     if (
       decoded.portalId === PORTAL_IDS.SAMS ||
@@ -1793,7 +1886,9 @@ export const switchPortal = async (req, res, next) => {
       'crt-portal': 'crt',
       'crt': 'crt',
       'library-management': 'library',
-      'library': 'library'
+      'library': 'library',
+      'maintenance-portal': 'maintenance',
+      'maintenance': 'maintenance'
     };
 
     if (!resolvedDatabaseSource && currentPortalId && PORTAL_TO_DB_SOURCE[currentPortalId]) {
@@ -1986,6 +2081,25 @@ export const switchPortal = async (req, res, next) => {
       targetUserId = libraryUser.id;
       targetRole = libraryUser.role || 'Librarian';
       targetDatabaseSource = 'library';
+    }
+
+    if ((targetPortalId === PORTAL_IDS.MAINTENANCE_PORTAL || targetPortalId === 'maintenance-portal' || targetPortalId === 'maintenance') && !isMasterAdmin) {
+      const maintenanceUser = await findMaintenanceUser({
+        userId: resolvedUserId,
+        email: resolvedEmail,
+        empNo: resolvedEmployeeId,
+        username: resolvedUsername,
+        phone: resolvedPhone
+      });
+      if (!maintenanceUser) {
+        return res.status(HTTP_STATUS.FORBIDDEN).json({
+          success: false,
+          message: 'Your account does not have access permissions for maintenance-portal.'
+        });
+      }
+      targetUserId = maintenanceUser.id;
+      targetRole = maintenanceUser.role || 'worker';
+      targetDatabaseSource = 'maintenance';
     }
 
     if ((targetPortalId === PORTAL_IDS.SAMS || targetPortalId === 'sams' || targetPortalId === 'labour-management') && !isMasterAdmin) {
@@ -2186,7 +2300,9 @@ export const getUserPortals = async (req, res, next) => {
       'crt-portal': 'crt',
       'crt': 'crt',
       'library-management': 'library',
-      'library': 'library'
+      'library': 'library',
+      'maintenance-portal': 'maintenance',
+      'maintenance': 'maintenance'
     };
 
     if (token) {

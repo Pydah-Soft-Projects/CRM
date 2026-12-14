@@ -13,6 +13,7 @@ import { validateSRSCredentials, getSRSUserById, findSRSUser } from './srs.servi
 import { validateSAMSCredentials, getSAMSUserById, findSAMSUser } from './sams.service.js';
 import { validateCRTCredentials, getCRTUserById, findCRTUser } from './crt.service.js';
 import { validateLibraryCredentials, getLibraryUserById, findLibraryUser } from './library.service.js';
+import { validateMaintenanceCredentials, getMaintenanceUserById, findMaintenanceUser } from './maintenance.service.js';
 import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getCRTDb, getLibraryDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
 import { generateSSOToken } from './token.service.js';
 import { encryptToken } from './encryption.service.js';
@@ -68,6 +69,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'crt' || databaseSource === 'crt-portal') portals.add('crt-portal');
     if (databaseSource === 'student_credentials' || (databaseSource === 'student-portal' && rawRole === 'student')) portals.add('crt-portal');
     if (databaseSource === 'library' || databaseSource === 'library-management') portals.add('library-management');
+    if (databaseSource === 'maintenance' || databaseSource === 'maintenance-portal') portals.add('maintenance-portal');
 
     const username = (user.username || '').trim();
     let email = (user.email || (username.includes('@') ? username : '')).trim().toLowerCase();
@@ -928,6 +930,27 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
       );
     }
 
+    // Check Maintenance & Support Portal (checks maintenance_db.users)
+    if (!portals.has('maintenance-portal')) {
+      checks.push(
+        (async () => {
+          try {
+            const maintenanceUser = await findMaintenanceUser({
+              userId: user.id || user._id,
+              hrmsId: user.hrms_id,
+              email: email || (identifier && identifier.includes('@') ? identifier : null),
+              empNo: rollOrEmp || user.employeeId,
+              username: identifier || username,
+              phone
+            });
+            if (maintenanceUser) portals.add('maintenance-portal');
+          } catch (e) {
+            console.warn('[discoverUserPortals] Maintenance check error:', e.message);
+          }
+        })()
+      );
+    }
+
     await Promise.allSettled(checks);
 
     return Array.from(portals);
@@ -942,6 +965,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'sams' || databaseSource === 'labour-management') return ['sams'];
     if (databaseSource === 'crt' || databaseSource === 'crt-portal') return ['crt-portal'];
     if (databaseSource === 'library' || databaseSource === 'library-management') return ['library-management'];
+    if (databaseSource === 'maintenance' || databaseSource === 'maintenance-portal') return ['maintenance-portal'];
     if (databaseSource === 'admissions_db') return ['admissions-crm'];
     if (databaseSource === 'student_credentials') return ['student-portal'];
     return ['admissions-crm'];
@@ -1268,6 +1292,29 @@ export const validateCredentials = async (username, password, role = null) => {
         } catch (e) {}
       }
       normalizedUser.portals = await discoverUserPortals(normalizedUser, 'library');
+      return normalizedUser;
+    }
+
+    console.log(`[Auth] Checking Maintenance Portal MySQL for: ${username}`);
+    const maintenanceUser = await validateMaintenanceCredentials(username, password);
+    if (maintenanceUser) {
+      console.log(`[Auth] User authenticated via Maintenance MySQL: ${maintenanceUser.id}`);
+      const normalizedUser = {
+        ...maintenanceUser,
+        databaseSource: maintenanceUser.databaseSource || 'maintenance'
+      };
+      if (!normalizedUser.profilePhoto) {
+        try {
+          const photo = await getEmployeeProfilePhoto({
+            email: normalizedUser.email,
+            employeeId: normalizedUser.employeeId || normalizedUser.hrms_id,
+            username: normalizedUser.username,
+            phone: normalizedUser.phone
+          });
+          if (photo) normalizedUser.profilePhoto = photo;
+        } catch (e) {}
+      }
+      normalizedUser.portals = await discoverUserPortals(normalizedUser, 'maintenance');
       return normalizedUser;
     }
 
@@ -1767,6 +1814,66 @@ export const validateCredentialsForLibrary = async (username, password) => {
 };
 
 /**
+ * Validate credentials against Maintenance MySQL ('users'), with HRMS Superadmin fallback.
+ * @param {string} username - Username / email / emp_no / phone
+ * @param {string} password - Plain password
+ * @returns {Promise<Object|null>} User object with dynamically discovered portals
+ */
+export const validateCredentialsForMaintenance = async (username, password) => {
+  console.log(`[Auth-Maintenance] Attempting login via Maintenance database for: ${username}`);
+  let user = await validateMaintenanceCredentials(username, password);
+  let dbSource = 'maintenance';
+
+  if (!user) {
+    console.log(`[Auth-Maintenance] User not found in Maintenance, checking HRMS database for: ${username}`);
+    const hrmsUser = await validateHRMSCredentials(username, password);
+    if (hrmsUser) {
+      const maintDoc = await findMaintenanceUser({
+        hrmsId: hrmsUser.hrms_id || hrmsUser.id,
+        email: hrmsUser.email,
+        empNo: hrmsUser.emp_no || hrmsUser.employeeId,
+        username
+      });
+      const isSuper = (hrmsUser.role || '').toLowerCase() === 'super_admin' ||
+        (hrmsUser.role || '').toLowerCase() === 'superadmin' ||
+        hrmsUser.isSuperAdmin === true;
+
+      if (maintDoc || isSuper) {
+        user = hrmsUser;
+        dbSource = 'hrms';
+        if (maintDoc) {
+          user.role = maintDoc.role || user.role;
+          user.maintenanceUserId = maintDoc.id;
+        }
+      }
+    }
+  }
+
+  if (user) {
+    const normalizedUser = {
+      ...user,
+      databaseSource: dbSource
+    };
+    if (!normalizedUser.profilePhoto) {
+      try {
+        const photo = await getEmployeeProfilePhoto({
+          email: normalizedUser.email,
+          employeeId: normalizedUser.employeeId || normalizedUser.emp_no || normalizedUser.empNo,
+          username: normalizedUser.username,
+          phone: normalizedUser.phone
+        });
+        if (photo) normalizedUser.profilePhoto = photo;
+      } catch (e) {}
+    }
+    normalizedUser.portals = await discoverUserPortals(normalizedUser, dbSource);
+    return normalizedUser;
+  }
+
+  console.log(`[Auth-Maintenance] User not found in Maintenance or HRMS for: ${username}`);
+  return null;
+};
+
+/**
  * Generate encrypted SSO token for portal access
  * @param {string} userId - User ID
  * @param {string} portalId - Target portal identifier
@@ -1959,6 +2066,21 @@ export const getCRMUserForVerify = async (userId, databaseSource = null) => {
       }
       return null;
     }
+    if (databaseSource === 'maintenance' || databaseSource === 'maintenance-portal') {
+      const maintenanceUser = await getMaintenanceUserById(userId);
+      if (maintenanceUser) {
+        return {
+          email: maintenanceUser.email || null,
+          name: maintenanceUser.name || null,
+          username: maintenanceUser.username || null,
+          role: maintenanceUser.role || null,
+          employeeId: maintenanceUser.employeeId || maintenanceUser.hrms_id || null,
+          hrms_id: maintenanceUser.hrms_id || null,
+          phone: maintenanceUser.phone || null
+        };
+      }
+      return null;
+    }
     if (databaseSource === 'sams' || databaseSource === 'labour-management') {
       const samsUser = await getSAMSUserById(userId);
       if (samsUser) {
@@ -2112,6 +2234,7 @@ export default {
   validateCredentialsForSAMS,
   validateCredentialsForCRT,
   validateCredentialsForLibrary,
+  validateCredentialsForMaintenance,
   generatePortalToken,
   getCRMUserForVerify,
   hashPassword,

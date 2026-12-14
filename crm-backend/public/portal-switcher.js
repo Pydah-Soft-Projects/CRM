@@ -199,6 +199,20 @@
       iconBg: '#fef3c7',
       url: 'https://library.pydah.edu.in/login',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+    },
+    {
+      id: 'maintenance-portal',
+      title: 'Maintenance',
+      fullTitle: 'Maintenance & Support',
+      category: 'Operations',
+      shortCat: 'Support',
+      description: 'Campus maintenance requests, ticket tracking, task assignments, and facility support.',
+      color: '#0ea5e9',
+      tileBg: '#f0f9ff',
+      tileBorder: '#e0f2fe',
+      iconBg: '#e0f2fe',
+      url: 'https://maintenance.pydah.edu.in/login',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
     }
   ];
 
@@ -672,6 +686,9 @@
           }
           if (isLocal && portal.id === 'library-management' && redirectObj.hostname === 'library.pydah.edu.in') {
             redirectObj = new URL(`http://localhost:5180${redirectObj.pathname}${redirectObj.search}`);
+          }
+          if (isLocal && portal.id === 'maintenance-portal' && redirectObj.hostname === 'maintenance.pydah.edu.in') {
+            redirectObj = new URL(`http://localhost:5174${redirectObj.pathname}${redirectObj.search}`);
           }
           redirectObj.searchParams.set('sso_switch', '1');
           window.location.href = redirectObj.toString();

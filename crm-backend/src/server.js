@@ -66,7 +66,10 @@ const productionOrigins = [
   'http://localhost:5002',                   // Local SAMS backend
   'https://library.pydah.edu.in',            // Production Library Management
   'http://localhost:5180',                   // Local Library frontend
-  'http://localhost:5003'                    // Local Library backend
+  'http://localhost:5003',                   // Local Library backend
+  'https://maintenance.pydah.edu.in',        // Production Maintenance & Support Portal
+  'https://maintenance-backend.pydah.edu.in', // Production Maintenance Backend
+  'http://localhost:5005'                    // Local Maintenance backend
 ];
 
 // Combine and remove duplicates

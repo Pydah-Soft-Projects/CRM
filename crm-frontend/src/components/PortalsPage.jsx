@@ -122,6 +122,15 @@ const portalDetails = [
         image: '/Pastel Productivity Dashboard Hero Scene.webp',
         url: 'https://library.pydah.edu.in/login',
         portalId: 'library-management'
+    },
+    {
+        title: 'Maintenance & Support',
+        category: 'Campus Operations',
+        description: 'Campus maintenance requests, ticket tracking, task assignments, and facility support.',
+        color: '#0ea5e9',
+        image: '/Pastel Productivity Dashboard Hero Scene.webp',
+        url: 'https://maintenance.pydah.edu.in/login',
+        portalId: 'maintenance-portal'
     }
 ];
 

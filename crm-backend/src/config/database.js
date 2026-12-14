@@ -15,6 +15,7 @@ let studentPool = null;
 let admissionsPool = null;
 let academicPool = null;
 let examinationPool = null;
+let maintenancePool = null;
 let hrmsMongoClient = null;
 let hrmsMongoDb = null;
 let hostelMongoClient = null;
@@ -143,6 +144,35 @@ export const getExaminationPool = () => {
 };
 
 /**
+ * Create MySQL connection pool for maintenance portal database
+ */
+export const createMaintenancePool = () => {
+  if (maintenancePool) {
+    return maintenancePool;
+  }
+
+  maintenancePool = mysql.createPool({
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME_MAINTENANCE || 'maintenance_db',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0,
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+  });
+
+  return maintenancePool;
+};
+
+export const getMaintenancePool = () => {
+  return createMaintenancePool();
+};
+
+/**
  * Create MySQL connection pool (legacy - defaults to student database)
  */
 export const createPool = () => {
@@ -222,6 +252,19 @@ export const connectDatabase = async () => {
       }
     }
 
+    // Connect to maintenance portal database if configured
+    if (process.env.DB_NAME_MAINTENANCE) {
+      try {
+        maintenancePool = createMaintenancePool();
+        const maintenanceConnection = await maintenancePool.getConnection();
+        await maintenanceConnection.ping();
+        maintenanceConnection.release();
+        console.log(`✅ Maintenance portal database (${process.env.DB_NAME_MAINTENANCE}) connection established`);
+      } catch (maintErr) {
+        console.error(`❌ Maintenance portal database (${process.env.DB_NAME_MAINTENANCE}) connection error:`, maintErr.message);
+      }
+    }
+
     // Connect to HRMS MongoDB if configured
     if (process.env.HRMS_MONGO_URI || process.env.HRMS_MONGO_URL) {
       await connectHRMSMongo();
@@ -267,7 +310,7 @@ export const connectDatabase = async () => {
       await connectLibraryMongo();
     }
 
-    return { studentPool, admissionsPool, academicPool, examinationPool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb, crtMongoDb, libraryMongoDb };
+    return { studentPool, admissionsPool, academicPool, examinationPool, maintenancePool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb, crtMongoDb, libraryMongoDb };
   } catch (error) {
     console.error('❌ Database connection error:', error);
     throw error;
@@ -298,6 +341,11 @@ export const closeDatabase = async () => {
       await examinationPool.end();
       examinationPool = null;
       console.log('✅ Examination portal database connection pool closed');
+    }
+    if (maintenancePool) {
+      await maintenancePool.end();
+      maintenancePool = null;
+      console.log('✅ Maintenance portal database connection pool closed');
     }
     if (hrmsMongoClient) {
       await hrmsMongoClient.close();
@@ -704,4 +752,6 @@ export default {
   getAdmissionsPool,
   createAcademicPool,
   getAcademicPool,
+  createMaintenancePool,
+  getMaintenancePool,
 };

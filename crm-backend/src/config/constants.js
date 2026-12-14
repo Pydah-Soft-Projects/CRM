@@ -22,7 +22,8 @@ export const PORTAL_IDS = {
   SAMS: 'sams',
   LABOUR_MANAGEMENT: 'sams',
   CRT_PORTAL: 'crt-portal',
-  LIBRARY_MANAGEMENT: 'library-management'
+  LIBRARY_MANAGEMENT: 'library-management',
+  MAINTENANCE_PORTAL: 'maintenance-portal'
 };
 
 export const PORTAL_METADATA = {
@@ -129,6 +130,14 @@ export const PORTAL_METADATA = {
     description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
     color: '#b45309',
     url: process.env.LIBRARY_PORTAL_URL || 'https://library.pydah.edu.in/login'
+  },
+  [PORTAL_IDS.MAINTENANCE_PORTAL]: {
+    id: PORTAL_IDS.MAINTENANCE_PORTAL,
+    title: 'Maintenance & Support',
+    category: 'Campus Operations',
+    description: 'Campus maintenance requests, ticket tracking, task assignments, and facility support.',
+    color: '#0ea5e9',
+    url: process.env.MAINTENANCE_PORTAL_URL || 'https://maintenance.pydah.edu.in/login'
   }
 };
 
