@@ -189,7 +189,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     }
 
     // 1.6 Auto-enrich canonical email, emp_no, or phone from HRMS employees or Fee/Hostel/Transport DBs
-    if (rollOrEmp || user.hrms_id || !email || !phone) {
+    if (!rollOrEmp || !user.hrms_id || !email || !phone) {
       try {
         const hrmsDb = await getHRMSDb();
         if (hrmsDb) {

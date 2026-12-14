@@ -938,7 +938,7 @@
         try {
           res = await tryFetch(this.apiBaseUrl);
         } catch (err1) {
-          if (window.location.hostname === 'localhost') {
+          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
             try {
               const altPort = this.apiBaseUrl.includes('8000') ? 'http://localhost:3000' : 'http://localhost:8000';
               res = await tryFetch(altPort);

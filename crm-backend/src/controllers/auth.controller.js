@@ -2354,7 +2354,8 @@ export const getUserPortals = async (req, res, next) => {
         user: {
           name: userObj.name || userObj.username || userObj.email || 'User',
           email: userObj.email || null,
-          role: userObj.role || 'user',
+          role: isMasterAdmin ? 'super_admin' : (userObj.role || 'user'),
+          isSuperAdmin: isMasterAdmin,
           profilePhoto: userObj.profilePhoto || null
         },
         portals: accessible,
