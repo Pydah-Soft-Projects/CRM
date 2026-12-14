@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Users, Home, ClipboardCheck, UserCircle, CreditCard, Box, Bus, ReceiptText, LogOut, BookOpen, UserPlus, UserCheck } from 'lucide-react';
+import { Menu, X, ChevronDown, Users, Home, ClipboardCheck, UserCircle, CreditCard, Box, Bus, ReceiptText, LogOut, BookOpen, UserPlus, UserCheck, GraduationCap, Library, Wrench } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -91,6 +91,30 @@ const solutions = [
     icon: UserCheck,
     color: '#0f766e',
     portalId: 'sams'
+  },
+  {
+    title: 'CRT Portal',
+    desc: 'Campus recruitment training, assessments, and student progress tracking.',
+    url: 'https://crt.pydah.edu.in/login',
+    icon: GraduationCap,
+    color: '#4f46e5',
+    portalId: 'crt-portal'
+  },
+  {
+    title: 'Library Management',
+    desc: 'Central academic library catalog, book circulation, and loan management.',
+    url: 'https://library.pydah.edu.in/login',
+    icon: Library,
+    color: '#b45309',
+    portalId: 'library-management'
+  },
+  {
+    title: 'Maintenance & Support',
+    desc: 'Campus maintenance requests, ticket tracking, and facility support.',
+    url: 'https://maintenance.pydah.edu.in/login',
+    icon: Wrench,
+    color: '#0ea5e9',
+    portalId: 'maintenance-portal'
   }
 ];
 

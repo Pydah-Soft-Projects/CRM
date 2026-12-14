@@ -17,6 +17,9 @@ const PORTAL_COLORS = {
     'stationary-management': '#4f46e5',
     'staff-recruitment': '#0891b2',
     'sams': '#0f766e',
+    'crt-portal': '#4f46e5',
+    'library-management': '#b45309',
+    'maintenance-portal': '#0ea5e9',
 };
 
 const BackgroundAnimations = ({ portalId, color: propColor }) => {
@@ -355,6 +358,9 @@ const BackgroundAnimations = ({ portalId, color: propColor }) => {
             case 'stationary-management': return <DefaultAnimation />;
             case 'staff-recruitment': return <DefaultAnimation />;
             case 'sams': return <DefaultAnimation />;
+            case 'crt-portal': return <DefaultAnimation />;
+            case 'library-management': return <DefaultAnimation />;
+            case 'maintenance-portal': return <DefaultAnimation />;
             default: return <DefaultAnimation />;
         }
     };

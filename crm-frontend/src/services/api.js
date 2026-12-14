@@ -222,7 +222,13 @@ export const PORTAL_IDS = {
   'https://srs.pydah.edu.in': 'staff-recruitment',
   'https://srs.pydah.edu.in/login': 'staff-recruitment',
   'https://sams.pydah.edu.in': 'sams',
-  'https://sams.pydah.edu.in/login': 'sams'
+  'https://sams.pydah.edu.in/login': 'sams',
+  'https://crt.pydah.edu.in': 'crt-portal',
+  'https://crt.pydah.edu.in/login': 'crt-portal',
+  'https://library.pydah.edu.in': 'library-management',
+  'https://library.pydah.edu.in/login': 'library-management',
+  'https://maintenance.pydah.edu.in': 'maintenance-portal',
+  'https://maintenance.pydah.edu.in/login': 'maintenance-portal'
 };
 
 /**

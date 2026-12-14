@@ -22,7 +22,10 @@ const Footer = ({ onOpenInstall }) => {
         { name: 'Hostel Automation', id: 'hostel-automation' },
         { name: 'Stationary Management', id: 'stationary-management' },
         { name: 'Staff Recruitment', id: 'staff-recruitment' },
-        { name: 'Labour Management (SAMS)', id: 'sams' }
+        { name: 'Labour Management (SAMS)', id: 'sams' },
+        { name: 'CRT Portal', id: 'crt-portal' },
+        { name: 'Library Management', id: 'library-management' },
+        { name: 'Maintenance & Support', id: 'maintenance-portal' }
     ];
 
     const socialLinks = [

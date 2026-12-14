@@ -16,6 +16,9 @@ const PORTAL_ANIMATIONS = [
   { portalId: 'stationary-management', color: '#4f46e5' },
   { portalId: 'staff-recruitment', color: '#0891b2' },
   { portalId: 'sams', color: '#0f766e' },
+  { portalId: 'crt-portal', color: '#4f46e5' },
+  { portalId: 'library-management', color: '#b45309' },
+  { portalId: 'maintenance-portal', color: '#0ea5e9' },
 ];
 
 const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
