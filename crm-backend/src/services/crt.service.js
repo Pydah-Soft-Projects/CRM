@@ -46,6 +46,9 @@ export const buildCRTUserQuery = ({ userId, email, empNo, username, phone } = {}
   if (empNo) {
     const cleanEmp = String(empNo).trim();
     orConditions.push({ emp_no: cleanEmp });
+    if (/^\d+$/.test(cleanEmp)) {
+      orConditions.push({ emp_no: Number(cleanEmp) });
+    }
     orConditions.push({ username: cleanEmp });
   }
 

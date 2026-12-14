@@ -65,7 +65,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'srs' || databaseSource === 'staff-recruitment') portals.add('staff-recruitment');
     if (databaseSource === 'sams' || databaseSource === 'labour-management') portals.add('sams');
     if (databaseSource === 'crt' || databaseSource === 'crt-portal') portals.add('crt-portal');
-    if (databaseSource === 'student_credentials') portals.add('crt-portal');
+    if (databaseSource === 'student_credentials' || (databaseSource === 'student-portal' && rawRole === 'student')) portals.add('crt-portal');
 
     const username = (user.username || '').trim();
     let email = (user.email || (username.includes('@') ? username : '')).trim().toLowerCase();
@@ -895,7 +895,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
               userId: user.id || user._id,
               email: email || (identifier && identifier.includes('@') ? identifier : null),
               empNo: rollOrEmp || user.employeeId,
-              username: identifier,
+              username: identifier || username,
               phone
             });
             if (crtUser) portals.add('crt-portal');
