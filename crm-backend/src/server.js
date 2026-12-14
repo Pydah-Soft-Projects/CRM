@@ -63,7 +63,10 @@ const productionOrigins = [
   'http://localhost:5178',                   // Local SRS frontend
   'http://localhost:5001',                   // Local SRS backend
   'http://localhost:5179',                   // Local SAMS frontend
-  'http://localhost:5002'                    // Local SAMS backend
+  'http://localhost:5002',                   // Local SAMS backend
+  'https://library.pydah.edu.in',            // Production Library Management
+  'http://localhost:5180',                   // Local Library frontend
+  'http://localhost:5003'                    // Local Library backend
 ];
 
 // Combine and remove duplicates

@@ -21,7 +21,8 @@ export const PORTAL_IDS = {
   STAFF_RECRUITMENT: 'staff-recruitment',
   SAMS: 'sams',
   LABOUR_MANAGEMENT: 'sams',
-  CRT_PORTAL: 'crt-portal'
+  CRT_PORTAL: 'crt-portal',
+  LIBRARY_MANAGEMENT: 'library-management'
 };
 
 export const PORTAL_METADATA = {
@@ -120,6 +121,14 @@ export const PORTAL_METADATA = {
     description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
     color: '#4f46e5',
     url: process.env.CRT_PORTAL_URL || 'https://crt.pydah.edu.in/login'
+  },
+  [PORTAL_IDS.LIBRARY_MANAGEMENT]: {
+    id: PORTAL_IDS.LIBRARY_MANAGEMENT,
+    title: 'Library Management',
+    category: 'Academic Resources',
+    description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
+    color: '#b45309',
+    url: process.env.LIBRARY_PORTAL_URL || 'https://library.pydah.edu.in/login'
   }
 };
 

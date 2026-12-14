@@ -113,6 +113,15 @@ const portalDetails = [
         image: '/Pastel Productivity Dashboard Hero Scene.webp',
         url: 'https://crt.pydah.edu.in/login',
         portalId: 'crt-portal'
+    },
+    {
+        title: 'Library Management',
+        category: 'Academic Resources',
+        description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
+        color: '#b45309',
+        image: '/Pastel Productivity Dashboard Hero Scene.webp',
+        url: 'https://library.pydah.edu.in/login',
+        portalId: 'library-management'
     }
 ];
 

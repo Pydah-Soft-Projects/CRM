@@ -128,6 +128,9 @@ function App() {
         if (isLocal && portalInfo.portalId === 'crt-portal') {
           redirectUrl = import.meta.env.VITE_CRT_PORTAL_URL || 'http://localhost:3000/login';
         }
+        if (isLocal && portalInfo.portalId === 'library-management') {
+          redirectUrl = import.meta.env.VITE_LIBRARY_PORTAL_URL || 'http://localhost:5180/login';
+        }
 
         // Special logic for Student Portal (staff vs student entrypoint)
         if (portalInfo.portalId === 'student-portal') {

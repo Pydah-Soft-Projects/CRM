@@ -12,7 +12,8 @@ import { validateStationaryCredentials, getStationarySubAdminById, findStationar
 import { validateSRSCredentials, getSRSUserById, findSRSUser } from './srs.service.js';
 import { validateSAMSCredentials, getSAMSUserById, findSAMSUser } from './sams.service.js';
 import { validateCRTCredentials, getCRTUserById, findCRTUser } from './crt.service.js';
-import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getCRTDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
+import { validateLibraryCredentials, getLibraryUserById, findLibraryUser } from './library.service.js';
+import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getCRTDb, getLibraryDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
 import { generateSSOToken } from './token.service.js';
 import { encryptToken } from './encryption.service.js';
 import { ERROR_MESSAGES, PORTAL_IDS } from '../config/constants.js';
@@ -66,6 +67,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'sams' || databaseSource === 'labour-management') portals.add('sams');
     if (databaseSource === 'crt' || databaseSource === 'crt-portal') portals.add('crt-portal');
     if (databaseSource === 'student_credentials' || (databaseSource === 'student-portal' && rawRole === 'student')) portals.add('crt-portal');
+    if (databaseSource === 'library' || databaseSource === 'library-management') portals.add('library-management');
 
     const username = (user.username || '').trim();
     let email = (user.email || (username.includes('@') ? username : '')).trim().toLowerCase();
@@ -906,6 +908,26 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
       );
     }
 
+    // Check Library Management (checks 'users' and 'hrmsuserroles' collections in Library MongoDB)
+    if (!portals.has('library-management')) {
+      checks.push(
+        (async () => {
+          try {
+            const libraryUser = await findLibraryUser({
+              userId: user.id || user._id,
+              email: email || (identifier && identifier.includes('@') ? identifier : null),
+              empNo: rollOrEmp || user.employeeId,
+              username: identifier || username,
+              phone
+            });
+            if (libraryUser) portals.add('library-management');
+          } catch (e) {
+            console.warn('[discoverUserPortals] Library check error:', e.message);
+          }
+        })()
+      );
+    }
+
     await Promise.allSettled(checks);
 
     return Array.from(portals);
@@ -919,6 +941,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'srs' || databaseSource === 'staff-recruitment') return ['staff-recruitment'];
     if (databaseSource === 'sams' || databaseSource === 'labour-management') return ['sams'];
     if (databaseSource === 'crt' || databaseSource === 'crt-portal') return ['crt-portal'];
+    if (databaseSource === 'library' || databaseSource === 'library-management') return ['library-management'];
     if (databaseSource === 'admissions_db') return ['admissions-crm'];
     if (databaseSource === 'student_credentials') return ['student-portal'];
     return ['admissions-crm'];
@@ -1222,6 +1245,29 @@ export const validateCredentials = async (username, password, role = null) => {
         } catch (e) {}
       }
       normalizedUser.portals = await discoverUserPortals(normalizedUser, 'crt');
+      return normalizedUser;
+    }
+
+    console.log(`[Auth] Checking Library Management MongoDB for: ${username}`);
+    const libraryUser = await validateLibraryCredentials(username, password);
+    if (libraryUser) {
+      console.log(`[Auth] User authenticated via Library MongoDB: ${libraryUser.id}`);
+      const normalizedUser = {
+        ...libraryUser,
+        databaseSource: libraryUser.databaseSource || 'library'
+      };
+      if (!normalizedUser.profilePhoto) {
+        try {
+          const photo = await getEmployeeProfilePhoto({
+            email: normalizedUser.email,
+            employeeId: normalizedUser.employeeId || normalizedUser.emp_no,
+            username: normalizedUser.username,
+            phone: normalizedUser.phone
+          });
+          if (photo) normalizedUser.profilePhoto = photo;
+        } catch (e) {}
+      }
+      normalizedUser.portals = await discoverUserPortals(normalizedUser, 'library');
       return normalizedUser;
     }
 
@@ -1661,6 +1707,66 @@ export const validateCredentialsForCRT = async (username, password) => {
 };
 
 /**
+ * Validate credentials against Library MongoDB ('users' and 'hrmsuserroles'), with HRMS Superadmin fallback.
+ * @param {string} username - Username / emp_no / patron_id / email / phone
+ * @param {string} password - Plain password
+ * @returns {Promise<Object|null>} User object with dynamically discovered portals
+ */
+export const validateCredentialsForLibrary = async (username, password) => {
+  console.log(`[Auth-Library] Attempting login via Library database for: ${username}`);
+  let user = await validateLibraryCredentials(username, password);
+  let dbSource = 'library';
+
+  if (!user) {
+    console.log(`[Auth-Library] User not found in Library, checking HRMS database for: ${username}`);
+    const hrmsUser = await validateHRMSCredentials(username, password);
+    if (hrmsUser) {
+      const libraryDoc = await findLibraryUser({
+        email: hrmsUser.email,
+        empNo: hrmsUser.emp_no || hrmsUser.employeeId,
+        username
+      });
+      const isSuper = (hrmsUser.role || '').toLowerCase() === 'super_admin' ||
+        (hrmsUser.role || '').toLowerCase() === 'superadmin' ||
+        hrmsUser.isSuperAdmin === true;
+
+      if (libraryDoc || isSuper) {
+        user = hrmsUser;
+        dbSource = 'hrms';
+        if (libraryDoc) {
+          user.role = libraryDoc.role || user.role;
+          user.permissions = libraryDoc.permissions || [];
+          user.libraryUserId = libraryDoc.id;
+        }
+      }
+    }
+  }
+
+  if (user) {
+    const normalizedUser = {
+      ...user,
+      databaseSource: dbSource
+    };
+    if (!normalizedUser.profilePhoto) {
+      try {
+        const photo = await getEmployeeProfilePhoto({
+          email: normalizedUser.email,
+          employeeId: normalizedUser.employeeId || normalizedUser.emp_no || normalizedUser.empNo,
+          username: normalizedUser.username,
+          phone: normalizedUser.phone
+        });
+        if (photo) normalizedUser.profilePhoto = photo;
+      } catch (e) {}
+    }
+    normalizedUser.portals = await discoverUserPortals(normalizedUser, dbSource);
+    return normalizedUser;
+  }
+
+  console.log(`[Auth-Library] User not found in Library or HRMS for: ${username}`);
+  return null;
+};
+
+/**
  * Generate encrypted SSO token for portal access
  * @param {string} userId - User ID
  * @param {string} portalId - Target portal identifier
@@ -1834,6 +1940,25 @@ export const getCRMUserForVerify = async (userId, databaseSource = null) => {
       }
       return null;
     }
+    if (databaseSource === 'library' || databaseSource === 'library-management') {
+      const libraryUser = await getLibraryUserById(userId);
+      if (libraryUser) {
+        return {
+          email: libraryUser.email || null,
+          name: libraryUser.name || null,
+          full_name: libraryUser.full_name || libraryUser.name || null,
+          username: libraryUser.username || null,
+          role: libraryUser.role || null,
+          employeeId: libraryUser.emp_no || null,
+          emp_no: libraryUser.emp_no || null,
+          department: libraryUser.department || 'General',
+          division: libraryUser.division || '',
+          permissions: libraryUser.permissions || [],
+          phone: libraryUser.phone || null
+        };
+      }
+      return null;
+    }
     if (databaseSource === 'sams' || databaseSource === 'labour-management') {
       const samsUser = await getSAMSUserById(userId);
       if (samsUser) {
@@ -1986,6 +2111,7 @@ export default {
   validateCredentialsForSRS,
   validateCredentialsForSAMS,
   validateCredentialsForCRT,
+  validateCredentialsForLibrary,
   generatePortalToken,
   getCRMUserForVerify,
   hashPassword,

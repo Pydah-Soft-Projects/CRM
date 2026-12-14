@@ -185,6 +185,20 @@
       iconBg: '#e0e7ff',
       url: 'https://crt.pydah.edu.in/login',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
+    },
+    {
+      id: 'library-management',
+      title: 'Library',
+      fullTitle: 'Library Management',
+      category: 'Resources',
+      shortCat: 'Resources',
+      description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
+      color: '#b45309',
+      tileBg: '#fffbeb',
+      tileBorder: '#fef3c7',
+      iconBg: '#fef3c7',
+      url: 'https://library.pydah.edu.in/login',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
     }
   ];
 
@@ -237,8 +251,8 @@
       // When arriving via an explicit cross-portal SSO switch, clear stale cached credentials
       // to ensure the incoming user session is established rather than an old logged-in session.
       if (isSwitch && switchToken) {
-        const staleTokenKeys = ['accessToken', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken'];
-        const staleUserKeys = ['user', 'currentUser', 'studentUser', 'auth_user', 'profile', 'employee', 'userData', 'userInfo', 'hrms_user', 'hrmsUser'];
+        const staleTokenKeys = ['accessToken', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken', 'lm_jwt_token'];
+        const staleUserKeys = ['user', 'currentUser', 'studentUser', 'auth_user', 'profile', 'employee', 'userData', 'userInfo', 'hrms_user', 'hrmsUser', 'lm_jwt_user'];
         staleTokenKeys.forEach(function (k) {
           try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
         });
@@ -260,7 +274,7 @@
     }
 
     // 2. Check common token storage keys
-    const tokenKeys = ['accessToken', 'access_token', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken', 'transport_token', 'transportToken', 'fee_token', 'feeToken', 'srs_token', 'srsToken', 'sams_token', 'samsToken', 'stationary_token', 'stationaryToken'];
+    const tokenKeys = ['accessToken', 'access_token', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken', 'transport_token', 'transportToken', 'fee_token', 'feeToken', 'srs_token', 'srsToken', 'sams_token', 'samsToken', 'stationary_token', 'stationaryToken', 'lm_jwt_token'];
     for (const key of tokenKeys) {
       const val = localStorage.getItem(key) || sessionStorage.getItem(key) || getCookie(key);
       if (val && typeof val === 'string' && val.length > 20) {
@@ -270,7 +284,7 @@
     }
 
     // 3. Check common user storage keys (including HRMS and portal-specific variants)
-    const userKeys = ['user', 'currentUser', 'studentUser', 'auth_user', 'profile', 'employee', 'userData', 'userInfo', 'hrms_user', 'hrmsUser', 'transport_user', 'transportUser', 'fee_user', 'feeUser', 'srs_user', 'srsUser', 'sams_user', 'samsUser', 'subadmin', 'subAdmin', 'stationary_user', 'stationaryUser'];
+    const userKeys = ['user', 'currentUser', 'studentUser', 'auth_user', 'profile', 'employee', 'userData', 'userInfo', 'hrms_user', 'hrmsUser', 'transport_user', 'transportUser', 'fee_user', 'feeUser', 'srs_user', 'srsUser', 'sams_user', 'samsUser', 'subadmin', 'subAdmin', 'stationary_user', 'stationaryUser', 'lm_jwt_user'];
     for (const key of userKeys) {
       const val = localStorage.getItem(key) || sessionStorage.getItem(key) || getCookie(key);
       if (val) {
@@ -655,6 +669,9 @@
           const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
           if (isLocal && portal.id === 'crt-portal' && redirectObj.hostname === 'crt.pydah.edu.in') {
             redirectObj = new URL(`http://localhost:3000${redirectObj.pathname}${redirectObj.search}`);
+          }
+          if (isLocal && portal.id === 'library-management' && redirectObj.hostname === 'library.pydah.edu.in') {
+            redirectObj = new URL(`http://localhost:5180${redirectObj.pathname}${redirectObj.search}`);
           }
           redirectObj.searchParams.set('sso_switch', '1');
           window.location.href = redirectObj.toString();

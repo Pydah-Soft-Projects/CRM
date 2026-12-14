@@ -31,6 +31,8 @@ let samsMongoClient = null;
 let samsMongoDb = null;
 let crtMongoClient = null;
 let crtMongoDb = null;
+let libraryMongoClient = null;
+let libraryMongoDb = null;
 
 /**
  * Create MySQL connection pool for student database
@@ -255,7 +257,17 @@ export const connectDatabase = async () => {
       await connectSAMSMongo();
     }
 
-    return { studentPool, admissionsPool, academicPool, examinationPool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb };
+    // Connect to CRT Portal MongoDB if configured
+    if (process.env.CRT_MONGO_URI || process.env.CRT_PORTAL_MONGO_URI || process.env.CRT_MONGO_URL) {
+      await connectCRTMongo();
+    }
+
+    // Connect to Library MongoDB if configured
+    if (process.env.LIBRARY_MONGO_URI || process.env.LIBRARY_PORTAL_MONGO_URI || process.env.LIBRARY_MONGO_URL) {
+      await connectLibraryMongo();
+    }
+
+    return { studentPool, admissionsPool, academicPool, examinationPool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb, crtMongoDb, libraryMongoDb };
   } catch (error) {
     console.error('❌ Database connection error:', error);
     throw error;
@@ -316,6 +328,12 @@ export const closeDatabase = async () => {
       stationaryMongoClient = null;
       stationaryMongoDb = null;
       console.log('✅ Stationary MongoDB connection closed');
+    }
+    if (libraryMongoClient) {
+      await libraryMongoClient.close();
+      libraryMongoClient = null;
+      libraryMongoDb = null;
+      console.log('✅ Library MongoDB connection closed');
     }
   } catch (error) {
     console.error('❌ Error closing database connection:', error);
@@ -620,6 +638,43 @@ export const getCRTDb = async () => {
   return connectCRTMongo();
 };
 
+/**
+ * Connect to Library Management MongoDB (optional; when LIBRARY_MONGO_URI or LIBRARY_PORTAL_MONGO_URI is set)
+ * @returns {Promise<import('mongodb').Db|null>} Library db instance or null
+ */
+export const connectLibraryMongo = async () => {
+  const uri = process.env.LIBRARY_MONGO_URI || process.env.LIBRARY_PORTAL_MONGO_URI || process.env.LIBRARY_MONGO_URL;
+  if (!uri) {
+    return null;
+  }
+  if (libraryMongoClient) {
+    return libraryMongoDb;
+  }
+  try {
+    libraryMongoClient = new MongoClient(uri);
+    await libraryMongoClient.connect();
+    libraryMongoDb = libraryMongoClient.db();
+    console.log('✅ Library Management MongoDB connection established');
+    return libraryMongoDb;
+  } catch (error) {
+    console.error('❌ Library MongoDB connection error:', error.message);
+    libraryMongoClient = null;
+    libraryMongoDb = null;
+    return null;
+  }
+};
+
+/**
+ * Get Library Management MongoDB db instance (lazy connect if URI is set)
+ * @returns {Promise<import('mongodb').Db|null>} Library db or null if not configured
+ */
+export const getLibraryDb = async () => {
+  if (libraryMongoDb) {
+    return libraryMongoDb;
+  }
+  return connectLibraryMongo();
+};
+
 export default {
   createPool,
   createStudentPool,
@@ -642,6 +697,8 @@ export default {
   getSAMSDb,
   connectCRTMongo,
   getCRTDb,
+  connectLibraryMongo,
+  getLibraryDb,
   getPool,
   getStudentPool,
   getAdmissionsPool,

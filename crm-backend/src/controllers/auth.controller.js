@@ -8,11 +8,13 @@ import {
   validateCredentialsForSRS,
   validateCredentialsForSAMS,
   validateCredentialsForCRT,
+  validateCredentialsForLibrary,
   generatePortalToken, 
   getCRMUserForVerify,
   discoverUserPortals
 } from '../services/auth.service.js';
 import { getCRTUserById, findCRTUser } from '../services/crt.service.js';
+import { getLibraryUserById, findLibraryUser } from '../services/library.service.js';
 import { generateToken, verifyToken as verifyJWTToken } from '../services/token.service.js';
 import { findHRMSUserByEmail, checkIsHRMSSuperAdmin } from '../services/hrms.service.js';
 import { findHostelUserForVerify } from '../services/hostel.service.js';
@@ -118,6 +120,8 @@ export const login = async (req, res, next) => {
       user = await validateCredentialsForSAMS(username, password);
     } else if (portalId === PORTAL_IDS.CRT_PORTAL || portalId === 'crt-portal' || portalId === 'crt') {
       user = await validateCredentialsForCRT(username, password);
+    } else if (portalId === PORTAL_IDS.LIBRARY_MANAGEMENT || portalId === 'library-management' || portalId === 'library') {
+      user = await validateCredentialsForLibrary(username, password);
     } else {
       user = await validateCredentials(username, password, role);
     }
@@ -1175,6 +1179,100 @@ export const verifyToken = async (req, res, next) => {
       });
     }
 
+    // 6.6.6 For Library Management Portal: resolve to User or HrmsUserRole in Library MongoDB
+    if (decoded.portalId === PORTAL_IDS.LIBRARY_MANAGEMENT || decoded.portalId === 'library-management' || decoded.portalId === 'library') {
+      const isMasterAdmin = isSuperAdmin;
+
+      if (decoded.databaseSource === 'library' && decoded.userId) {
+        const libDoc = await getLibraryUserById(decoded.userId);
+        if (libDoc) {
+          return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            valid: true,
+            data: {
+              userId: libDoc.id,
+              name: libDoc.full_name || libDoc.name,
+              full_name: libDoc.full_name || libDoc.name,
+              username: libDoc.username,
+              email: libDoc.email,
+              employeeId: libDoc.emp_no || null,
+              empNo: libDoc.emp_no || null,
+              emp_no: libDoc.emp_no || null,
+              role: isMasterAdmin ? 'Superadmin' : (libDoc.role || 'Librarian'),
+              department: libDoc.department || 'General',
+              division: libDoc.division || '',
+              permissions: libDoc.permissions || [],
+              databaseSource: 'library',
+              isActive: libDoc.status !== 'Inactive' && libDoc.status !== 'Frozen',
+              ...baseData
+            }
+          });
+        }
+      }
+
+      const targetEmp = decoded.employeeId || crmUser?.employeeId || (/^\d+$/.test(username) && !/^\d{10}$/.test(username) ? username : null);
+      const lookupPhone = decoded.phone || crmUser?.phone || (/^\d{10}$/.test(username) ? username : null);
+      const libraryUser = await findLibraryUser({
+        userId: decoded.userId,
+        email: email || decoded.email,
+        empNo: targetEmp,
+        username: identifier,
+        phone: lookupPhone
+      });
+
+      if (libraryUser) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: libraryUser.id,
+            name: libraryUser.full_name || libraryUser.name,
+            full_name: libraryUser.full_name || libraryUser.name,
+            username: libraryUser.username,
+            email: libraryUser.email,
+            employeeId: libraryUser.emp_no || targetEmp || null,
+            empNo: libraryUser.emp_no || targetEmp || null,
+            emp_no: libraryUser.emp_no || targetEmp || null,
+            role: isMasterAdmin ? 'Superadmin' : (libraryUser.role || 'Librarian'),
+            department: libraryUser.department || 'General',
+            division: libraryUser.division || '',
+            permissions: libraryUser.permissions || [],
+            databaseSource: 'library',
+            isActive: libraryUser.status !== 'Inactive' && libraryUser.status !== 'Frozen',
+            ...baseData
+          }
+        });
+      }
+
+      if (isMasterAdmin) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: String(decoded.userId || 'admin'),
+            name: crmUser?.name || 'Super Admin',
+            full_name: crmUser?.name || 'Super Admin',
+            username: username || 'superadmin',
+            email: email || decoded.email || null,
+            employeeId: targetEmp || null,
+            emp_no: targetEmp || null,
+            role: 'Superadmin',
+            isSuperAdmin: true,
+            databaseSource: decoded.databaseSource || 'hrms',
+            isActive: true,
+            ...baseData
+          }
+        });
+      }
+
+      console.warn(`[VerifyToken] Access Denied: User ${decoded.userId} (${email || username}) has no active account in Library Management`);
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
+        success: false,
+        valid: false,
+        message: 'User does not have an active account in Library Management'
+      });
+    }
+
     // 6.7. For SAMS (Labour Management): Resolve SystemUser from SAMS MongoDB or provide auto-provision payload
     if (
       decoded.portalId === PORTAL_IDS.SAMS ||
@@ -1693,7 +1791,9 @@ export const switchPortal = async (req, res, next) => {
       'sams': 'sams',
       'labour-management': 'sams',
       'crt-portal': 'crt',
-      'crt': 'crt'
+      'crt': 'crt',
+      'library-management': 'library',
+      'library': 'library'
     };
 
     if (!resolvedDatabaseSource && currentPortalId && PORTAL_TO_DB_SOURCE[currentPortalId]) {
@@ -1867,6 +1967,25 @@ export const switchPortal = async (req, res, next) => {
         targetRole = crtUser.role || 'staff';
         targetDatabaseSource = 'crt';
       }
+    }
+
+    if ((targetPortalId === PORTAL_IDS.LIBRARY_MANAGEMENT || targetPortalId === 'library-management' || targetPortalId === 'library') && !isMasterAdmin) {
+      const libraryUser = await findLibraryUser({
+        userId: resolvedUserId,
+        email: resolvedEmail,
+        empNo: resolvedEmployeeId,
+        username: resolvedUsername,
+        phone: resolvedPhone
+      });
+      if (!libraryUser) {
+        return res.status(HTTP_STATUS.FORBIDDEN).json({
+          success: false,
+          message: 'Your account does not have access permissions for library-management.'
+        });
+      }
+      targetUserId = libraryUser.id;
+      targetRole = libraryUser.role || 'Librarian';
+      targetDatabaseSource = 'library';
     }
 
     if ((targetPortalId === PORTAL_IDS.SAMS || targetPortalId === 'sams' || targetPortalId === 'labour-management') && !isMasterAdmin) {
@@ -2065,7 +2184,9 @@ export const getUserPortals = async (req, res, next) => {
       'sams': 'sams',
       'labour-management': 'sams',
       'crt-portal': 'crt',
-      'crt': 'crt'
+      'crt': 'crt',
+      'library-management': 'library',
+      'library': 'library'
     };
 
     if (token) {
