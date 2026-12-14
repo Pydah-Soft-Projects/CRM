@@ -56,6 +56,8 @@ const productionOrigins = [
   'https://stationary.pydah.edu.in',         // Production Stationary Management
   'https://srs.pydah.edu.in',                // Production Staff Recruitment System
   'https://sams.pydah.edu.in',               // Production SAMS (Labour Management)
+  'https://crt.pydah.edu.in',                // Production CRT Portal
+  'https://crt.pydahsoft.in',                // Legacy CRT Portal domain
   'http://localhost:5176',                   // Local Stationary frontend
   'http://localhost:5177',                   // Local dev port
   'http://localhost:5178',                   // Local SRS frontend

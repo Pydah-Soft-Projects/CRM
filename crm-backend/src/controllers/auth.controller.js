@@ -7,10 +7,12 @@ import {
   validateCredentialsForStationary,
   validateCredentialsForSRS,
   validateCredentialsForSAMS,
+  validateCredentialsForCRT,
   generatePortalToken, 
   getCRMUserForVerify,
   discoverUserPortals
 } from '../services/auth.service.js';
+import { getCRTUserById, findCRTUser } from '../services/crt.service.js';
 import { generateToken, verifyToken as verifyJWTToken } from '../services/token.service.js';
 import { findHRMSUserByEmail, checkIsHRMSSuperAdmin } from '../services/hrms.service.js';
 import { findHostelUserForVerify } from '../services/hostel.service.js';
@@ -114,6 +116,8 @@ export const login = async (req, res, next) => {
       user = await validateCredentialsForSRS(username, password);
     } else if (portalId === PORTAL_IDS.SAMS || portalId === 'sams' || portalId === 'labour-management') {
       user = await validateCredentialsForSAMS(username, password);
+    } else if (portalId === PORTAL_IDS.CRT_PORTAL || portalId === 'crt-portal' || portalId === 'crt') {
+      user = await validateCredentialsForCRT(username, password);
     } else {
       user = await validateCredentials(username, password, role);
     }
@@ -1064,6 +1068,113 @@ export const verifyToken = async (req, res, next) => {
       });
     }
 
+    // 6.6.5 For CRT Portal: resolve to User in CRT MongoDB or SDMS student_credentials
+    if (decoded.portalId === PORTAL_IDS.CRT_PORTAL || decoded.portalId === 'crt-portal' || decoded.portalId === 'crt') {
+      const isMasterAdmin = isSuperAdmin;
+
+      if (decoded.databaseSource === 'student_credentials') {
+        const studentDoc = await findStudentById(decoded.userId);
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: String(decoded.userId),
+            sdms_student_id: studentDoc?.id || decoded.userId,
+            auth_source: 'sdms',
+            databaseSource: 'student_credentials',
+            name: studentDoc?.name || crmUser?.name || username || 'Student',
+            username: studentDoc?.username || studentDoc?.admission_number || username,
+            email: studentDoc?.email || email || decoded.email || null,
+            role: 'student',
+            isActive: true,
+            ...baseData
+          }
+        });
+      }
+
+      if (decoded.databaseSource === 'crt' && decoded.userId) {
+        const crtDoc = await getCRTUserById(decoded.userId);
+        if (crtDoc) {
+          return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            valid: true,
+            data: {
+              userId: crtDoc.id,
+              name: crtDoc.name,
+              username: crtDoc.username,
+              email: crtDoc.email,
+              employeeId: crtDoc.emp_no || null,
+              empNo: crtDoc.emp_no || null,
+              emp_no: crtDoc.emp_no || null,
+              role: isMasterAdmin ? 'superadmin' : (crtDoc.role || 'staff'),
+              permissions: crtDoc.permissions || {},
+              databaseSource: 'crt',
+              isActive: crtDoc.status !== 'inactive',
+              ...baseData
+            }
+          });
+        }
+      }
+
+      const targetEmp = decoded.employeeId || crmUser?.employeeId || (/^\d+$/.test(username) && !/^\d{10}$/.test(username) ? username : null);
+      const lookupPhone = decoded.phone || crmUser?.phone || (/^\d{10}$/.test(username) ? username : null);
+      const crtUser = await findCRTUser({
+        userId: decoded.userId,
+        email: email || decoded.email,
+        empNo: targetEmp,
+        username: identifier,
+        phone: lookupPhone
+      });
+
+      if (crtUser) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: crtUser.id,
+            name: crtUser.name,
+            username: crtUser.username,
+            email: crtUser.email,
+            employeeId: crtUser.emp_no || targetEmp || null,
+            empNo: crtUser.emp_no || targetEmp || null,
+            emp_no: crtUser.emp_no || targetEmp || null,
+            role: isMasterAdmin ? 'superadmin' : (crtUser.role || 'staff'),
+            permissions: crtUser.permissions || {},
+            databaseSource: 'crt',
+            isActive: crtUser.status !== 'inactive',
+            ...baseData
+          }
+        });
+      }
+
+      if (isMasterAdmin) {
+        return res.status(HTTP_STATUS.OK).json({
+          success: true,
+          valid: true,
+          data: {
+            userId: String(decoded.userId || 'admin'),
+            name: crmUser?.name || 'Super Admin',
+            username: username || 'superadmin',
+            email: email || decoded.email || null,
+            employeeId: targetEmp || null,
+            emp_no: targetEmp || null,
+            role: 'superadmin',
+            isSuperAdmin: true,
+            databaseSource: decoded.databaseSource || 'hrms',
+            isActive: true,
+            ...baseData
+          }
+        });
+      }
+
+      console.warn(`[VerifyToken] Access Denied: User ${decoded.userId} (${email || username}) has no active account in CRT Portal`);
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
+        success: false,
+        valid: false,
+        message: 'User does not have an active account in CRT Portal'
+      });
+    }
+
     // 6.7. For SAMS (Labour Management): Resolve SystemUser from SAMS MongoDB or provide auto-provision payload
     if (
       decoded.portalId === PORTAL_IDS.SAMS ||
@@ -1580,7 +1691,9 @@ export const switchPortal = async (req, res, next) => {
       'staff-recruitment': 'srs',
       'srs': 'srs',
       'sams': 'sams',
-      'labour-management': 'sams'
+      'labour-management': 'sams',
+      'crt-portal': 'crt',
+      'crt': 'crt'
     };
 
     if (!resolvedDatabaseSource && currentPortalId && PORTAL_TO_DB_SOURCE[currentPortalId]) {
@@ -1733,6 +1846,27 @@ export const switchPortal = async (req, res, next) => {
       targetUserId = srsUser._id.toString();
       targetRole = srsUser.role || 'candidate';
       targetDatabaseSource = 'srs';
+    }
+
+    if ((targetPortalId === PORTAL_IDS.CRT_PORTAL || targetPortalId === 'crt-portal' || targetPortalId === 'crt') && !isMasterAdmin) {
+      if (resolvedDatabaseSource !== 'student_credentials') {
+        const crtUser = await findCRTUser({
+          userId: resolvedUserId,
+          email: resolvedEmail,
+          empNo: resolvedEmployeeId,
+          username: resolvedUsername,
+          phone: resolvedPhone
+        });
+        if (!crtUser) {
+          return res.status(HTTP_STATUS.FORBIDDEN).json({
+            success: false,
+            message: 'Your account does not have access permissions for crt-portal.'
+          });
+        }
+        targetUserId = crtUser.id;
+        targetRole = crtUser.role || 'staff';
+        targetDatabaseSource = 'crt';
+      }
     }
 
     if ((targetPortalId === PORTAL_IDS.SAMS || targetPortalId === 'sams' || targetPortalId === 'labour-management') && !isMasterAdmin) {
@@ -1929,7 +2063,9 @@ export const getUserPortals = async (req, res, next) => {
       'staff-recruitment': 'srs',
       'srs': 'srs',
       'sams': 'sams',
-      'labour-management': 'sams'
+      'labour-management': 'sams',
+      'crt-portal': 'crt',
+      'crt': 'crt'
     };
 
     if (token) {

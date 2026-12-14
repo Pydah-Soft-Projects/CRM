@@ -29,6 +29,8 @@ let srsMongoClient = null;
 let srsMongoDb = null;
 let samsMongoClient = null;
 let samsMongoDb = null;
+let crtMongoClient = null;
+let crtMongoDb = null;
 
 /**
  * Create MySQL connection pool for student database
@@ -581,6 +583,43 @@ export const getSAMSDb = async () => {
   return connectSAMSMongo();
 };
 
+/**
+ * Connect to CRT Portal MongoDB (optional; when CRT_MONGO_URI or CRT_PORTAL_MONGO_URI is set)
+ * @returns {Promise<import('mongodb').Db|null>} CRT db instance or null
+ */
+export const connectCRTMongo = async () => {
+  const uri = process.env.CRT_MONGO_URI || process.env.CRT_PORTAL_MONGO_URI || process.env.CRT_MONGO_URL;
+  if (!uri) {
+    return null;
+  }
+  if (crtMongoClient) {
+    return crtMongoDb;
+  }
+  try {
+    crtMongoClient = new MongoClient(uri);
+    await crtMongoClient.connect();
+    crtMongoDb = crtMongoClient.db();
+    console.log('✅ CRT Portal MongoDB connection established');
+    return crtMongoDb;
+  } catch (error) {
+    console.error('❌ CRT MongoDB connection error:', error.message);
+    crtMongoClient = null;
+    crtMongoDb = null;
+    return null;
+  }
+};
+
+/**
+ * Get CRT Portal MongoDB db instance (lazy connect if URI is set)
+ * @returns {Promise<import('mongodb').Db|null>} CRT db or null if not configured
+ */
+export const getCRTDb = async () => {
+  if (crtMongoDb) {
+    return crtMongoDb;
+  }
+  return connectCRTMongo();
+};
+
 export default {
   createPool,
   createStudentPool,
@@ -601,6 +640,8 @@ export default {
   getSRSDb,
   connectSAMSMongo,
   getSAMSDb,
+  connectCRTMongo,
+  getCRTDb,
   getPool,
   getStudentPool,
   getAdmissionsPool,

@@ -124,6 +124,10 @@ function App() {
 
       if (tokenResponse.success && tokenResponse.data?.encryptedToken) {
         let redirectUrl = portalInfo.url;
+        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isLocal && portalInfo.portalId === 'crt-portal') {
+          redirectUrl = import.meta.env.VITE_CRT_PORTAL_URL || 'http://localhost:3000/login';
+        }
 
         // Special logic for Student Portal (staff vs student entrypoint)
         if (portalInfo.portalId === 'student-portal') {

@@ -104,6 +104,15 @@ const portalDetails = [
         image: '/Gemini_Generated_Image_87w73787w73787w7.webp',
         url: 'https://sams.pydah.edu.in/login',
         portalId: 'sams'
+    },
+    {
+        title: 'CRT Portal',
+        category: 'Training & Placements',
+        description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
+        color: '#4f46e5',
+        image: '/Pastel Productivity Dashboard Hero Scene.webp',
+        url: 'https://crt.pydah.edu.in/login',
+        portalId: 'crt-portal'
     }
 ];
 

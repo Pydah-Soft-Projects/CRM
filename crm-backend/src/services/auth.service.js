@@ -11,7 +11,8 @@ import { validateFeeCredentials, getFeeUserById } from './fee.service.js';
 import { validateStationaryCredentials, getStationarySubAdminById, findStationarySubAdmin } from './stationary.service.js';
 import { validateSRSCredentials, getSRSUserById, findSRSUser } from './srs.service.js';
 import { validateSAMSCredentials, getSAMSUserById, findSAMSUser } from './sams.service.js';
-import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
+import { validateCRTCredentials, getCRTUserById, findCRTUser } from './crt.service.js';
+import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb, getCRTDb, getTransportDb, getHRMSDb, getAcademicPool, getStudentPool, getAdmissionsPool } from '../config/database.js';
 import { generateSSOToken } from './token.service.js';
 import { encryptToken } from './encryption.service.js';
 import { ERROR_MESSAGES, PORTAL_IDS } from '../config/constants.js';
@@ -63,6 +64,8 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'examination_portal' || databaseSource === 'examination-portal') portals.add('examination-portal');
     if (databaseSource === 'srs' || databaseSource === 'staff-recruitment') portals.add('staff-recruitment');
     if (databaseSource === 'sams' || databaseSource === 'labour-management') portals.add('sams');
+    if (databaseSource === 'crt' || databaseSource === 'crt-portal') portals.add('crt-portal');
+    if (databaseSource === 'student_credentials') portals.add('crt-portal');
 
     const username = (user.username || '').trim();
     let email = (user.email || (username.includes('@') ? username : '')).trim().toLowerCase();
@@ -883,6 +886,26 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
       );
     }
 
+    // Check CRT Portal (checks 'users' collection in CRT MongoDB)
+    if (!portals.has('crt-portal')) {
+      checks.push(
+        (async () => {
+          try {
+            const crtUser = await findCRTUser({
+              userId: user.id || user._id,
+              email: email || (identifier && identifier.includes('@') ? identifier : null),
+              empNo: rollOrEmp || user.employeeId,
+              username: identifier,
+              phone
+            });
+            if (crtUser) portals.add('crt-portal');
+          } catch (e) {
+            console.warn('[discoverUserPortals] CRT check error:', e.message);
+          }
+        })()
+      );
+    }
+
     await Promise.allSettled(checks);
 
     return Array.from(portals);
@@ -895,6 +918,7 @@ export const discoverUserPortals = async (user, databaseSource = null) => {
     if (databaseSource === 'stationary') return ['stationary-management'];
     if (databaseSource === 'srs' || databaseSource === 'staff-recruitment') return ['staff-recruitment'];
     if (databaseSource === 'sams' || databaseSource === 'labour-management') return ['sams'];
+    if (databaseSource === 'crt' || databaseSource === 'crt-portal') return ['crt-portal'];
     if (databaseSource === 'admissions_db') return ['admissions-crm'];
     if (databaseSource === 'student_credentials') return ['student-portal'];
     return ['admissions-crm'];
@@ -1175,6 +1199,29 @@ export const validateCredentials = async (username, password, role = null) => {
         } catch (e) {}
       }
       normalizedUser.portals = await discoverUserPortals(normalizedUser, 'sams');
+      return normalizedUser;
+    }
+
+    console.log(`[Auth] Checking CRT Portal MongoDB for: ${username}`);
+    const crtUser = await validateCRTCredentials(username, password);
+    if (crtUser) {
+      console.log(`[Auth] User authenticated via CRT MongoDB: ${crtUser.id}`);
+      const normalizedUser = {
+        ...crtUser,
+        databaseSource: crtUser.databaseSource || 'crt'
+      };
+      if (!normalizedUser.profilePhoto) {
+        try {
+          const photo = await getEmployeeProfilePhoto({
+            email: normalizedUser.email,
+            employeeId: normalizedUser.employeeId || normalizedUser.emp_no,
+            username: normalizedUser.username,
+            phone: normalizedUser.phone
+          });
+          if (photo) normalizedUser.profilePhoto = photo;
+        } catch (e) {}
+      }
+      normalizedUser.portals = await discoverUserPortals(normalizedUser, 'crt');
       return normalizedUser;
     }
 
@@ -1544,6 +1591,76 @@ export const validateCredentialsForSAMS = async (username, password) => {
 };
 
 /**
+ * Validate credentials against CRT MongoDB, fallback to HRMS MongoDB or SDMS student_credentials.
+ * @param {string} username - Username / emp_no / email / phone / student admission_number
+ * @param {string} password - Plain password
+ * @returns {Promise<Object|null>} User object with dynamically discovered portals
+ */
+export const validateCredentialsForCRT = async (username, password) => {
+  console.log(`[Auth-CRT] Attempting login via CRT database for: ${username}`);
+  let user = await validateCRTCredentials(username, password);
+  let dbSource = 'crt';
+
+  if (!user) {
+    console.log(`[Auth-CRT] User not found in CRT, checking HRMS database for: ${username}`);
+    const hrmsUser = await validateHRMSCredentials(username, password);
+    if (hrmsUser) {
+      user = hrmsUser;
+      dbSource = 'hrms';
+      const crtDoc = await findCRTUser({
+        email: hrmsUser.email,
+        empNo: hrmsUser.emp_no || hrmsUser.employeeId,
+        username
+      });
+      if (crtDoc) {
+        user.role = crtDoc.role || user.role;
+        user.permissions = crtDoc.permissions || {};
+        user.crtUserId = crtDoc.id;
+      }
+    }
+  }
+
+  if (!user) {
+    const studentCandidate = await findStudentByUsername(username);
+    if (studentCandidate) {
+      const isValid = await safeBcryptCompare(password, studentCandidate.password);
+      if (isValid) {
+        const { password: _, ...studentWithoutPassword } = studentCandidate;
+        user = {
+          ...studentWithoutPassword,
+          role: 'student',
+          username: studentCandidate.username || studentCandidate.admission_number || username
+        };
+        dbSource = 'student_credentials';
+      }
+    }
+  }
+
+  if (user) {
+    const normalizedUser = {
+      ...user,
+      databaseSource: dbSource
+    };
+    if (!normalizedUser.profilePhoto && dbSource !== 'student_credentials') {
+      try {
+        const photo = await getEmployeeProfilePhoto({
+          email: normalizedUser.email,
+          employeeId: normalizedUser.employeeId || normalizedUser.emp_no || normalizedUser.empNo,
+          username: normalizedUser.username,
+          phone: normalizedUser.phone
+        });
+        if (photo) normalizedUser.profilePhoto = photo;
+      } catch (e) {}
+    }
+    normalizedUser.portals = await discoverUserPortals(normalizedUser, dbSource);
+    return normalizedUser;
+  }
+
+  console.log(`[Auth-CRT] User not found in CRT, HRMS, or SDMS for: ${username}`);
+  return null;
+};
+
+/**
  * Generate encrypted SSO token for portal access
  * @param {string} userId - User ID
  * @param {string} portalId - Target portal identifier
@@ -1701,6 +1818,22 @@ export const getCRMUserForVerify = async (userId, databaseSource = null) => {
       }
       return null;
     }
+    if (databaseSource === 'crt' || databaseSource === 'crt-portal') {
+      const crtUser = await getCRTUserById(userId);
+      if (crtUser) {
+        return {
+          email: crtUser.email || null,
+          name: crtUser.name || null,
+          username: crtUser.username || null,
+          role: crtUser.role || null,
+          employeeId: crtUser.emp_no || null,
+          emp_no: crtUser.emp_no || null,
+          permissions: crtUser.permissions || {},
+          phone: crtUser.phone || null
+        };
+      }
+      return null;
+    }
     if (databaseSource === 'sams' || databaseSource === 'labour-management') {
       const samsUser = await getSAMSUserById(userId);
       if (samsUser) {
@@ -1852,6 +1985,7 @@ export default {
   validateCredentialsForStationary,
   validateCredentialsForSRS,
   validateCredentialsForSAMS,
+  validateCredentialsForCRT,
   generatePortalToken,
   getCRMUserForVerify,
   hashPassword,

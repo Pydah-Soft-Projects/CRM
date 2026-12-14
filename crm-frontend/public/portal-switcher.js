@@ -171,6 +171,20 @@
       iconBg: '#cffafe',
       url: 'https://srs.pydah.edu.in/login',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><circle cx="9.5" cy="8.5" r="2"/><path d="M6.5 12.5c0-1 .8-1.5 3-1.5s3 .5 3 1.5v.5h-6v-.5z"/></svg>`
+    },
+    {
+      id: 'crt-portal',
+      title: 'CRT',
+      fullTitle: 'CRT Portal',
+      category: 'Training',
+      shortCat: 'Training',
+      description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
+      color: '#4f46e5',
+      tileBg: '#eef2ff',
+      tileBorder: '#e0e7ff',
+      iconBg: '#e0e7ff',
+      url: 'https://crt.pydah.edu.in/login',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
     }
   ];
 
@@ -246,7 +260,7 @@
     }
 
     // 2. Check common token storage keys
-    const tokenKeys = ['accessToken', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken', 'transport_token', 'transportToken', 'fee_token', 'feeToken', 'srs_token', 'srsToken', 'sams_token', 'samsToken', 'stationary_token', 'stationaryToken'];
+    const tokenKeys = ['accessToken', 'access_token', 'token', 'jwt', 'authToken', 'crmAccessToken', 'auth_token', 'hrms_token', 'hrmsToken', 'transport_token', 'transportToken', 'fee_token', 'feeToken', 'srs_token', 'srsToken', 'sams_token', 'samsToken', 'stationary_token', 'stationaryToken'];
     for (const key of tokenKeys) {
       const val = localStorage.getItem(key) || sessionStorage.getItem(key) || getCookie(key);
       if (val && typeof val === 'string' && val.length > 20) {
@@ -398,10 +412,21 @@
       document.addEventListener('click', this.handleDocumentClick);
       this.onSessionChange = () => {
         const s = detectHostSession();
+        if (!s.token && !s.user) {
+          if (this.token || this.user) {
+            this.token = null;
+            this.user = null;
+            this.authorizedPortals = null;
+            this.isOpen = false;
+            this.render();
+          }
+          return;
+        }
         if ((s.token && s.token !== this.token) || (s.user && JSON.stringify(s.user) !== JSON.stringify(this.user))) {
           this.token = s.token;
           this.user = s.user;
           this.fetchUserPortals();
+          this.render();
         }
       };
 
@@ -424,6 +449,11 @@
       if (user !== undefined) this.user = user;
       if (currentPortal !== undefined) this.currentPortal = currentPortal;
       this.authorizedPortals = null;
+      if (!this.token && !this.user) {
+        this.isOpen = false;
+        this.render();
+        return;
+      }
       this.fetchUserPortals();
       this.render();
     }
@@ -621,7 +651,11 @@
         const data = await response.json();
 
         if (response.ok && data.success && data.data?.redirectUrl) {
-          const redirectObj = new URL(data.data.redirectUrl);
+          let redirectObj = new URL(data.data.redirectUrl);
+          const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          if (isLocal && portal.id === 'crt-portal' && redirectObj.hostname === 'crt.pydah.edu.in') {
+            redirectObj = new URL(`http://localhost:3000${redirectObj.pathname}${redirectObj.search}`);
+          }
           redirectObj.searchParams.set('sso_switch', '1');
           window.location.href = redirectObj.toString();
           return;
@@ -973,6 +1007,9 @@
     }
 
     render() {
+      const path = (window.location.pathname || '').toLowerCase();
+      const isAuthPage = path === '/login' || path === '/auth/login' || path === '/sso-login';
+      const hasSession = Boolean(this.token || this.user) && !isAuthPage;
       const userName = this.user?.name || this.user?.username || this.user?.email || 'User';
       const userRole = this.user?.role || (this.user ? 'Authenticated' : 'Guest');
       const crmLogoUrl = (this.apiBaseUrl || scriptConfig.landingUrl || 'https://crm.pydah.edu.in').replace(/\/$/, '') + '/CRM-APP-logo.png';
@@ -1685,9 +1722,10 @@
             </div>
           </div>
         ` : ''}
-        ${this.isOpen ? `
+        ${hasSession && this.isOpen ? `
           <div class="pydah-backdrop" id="pydah-backdrop"></div>
         ` : ''}
+        ${hasSession ? `
         <div class="pydah-switcher-container">
           ${this.isOpen ? `
             <div class="pydah-popover" role="dialog" aria-label="Pydah Portal Switcher">
@@ -1799,6 +1837,7 @@
             </div>
           </button>
         </div>
+        ` : ''}
       `;
 
       // Event listeners

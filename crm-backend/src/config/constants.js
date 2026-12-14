@@ -20,7 +20,8 @@ export const PORTAL_IDS = {
   STATIONARY_MANAGEMENT: 'stationary-management',
   STAFF_RECRUITMENT: 'staff-recruitment',
   SAMS: 'sams',
-  LABOUR_MANAGEMENT: 'sams'
+  LABOUR_MANAGEMENT: 'sams',
+  CRT_PORTAL: 'crt-portal'
 };
 
 export const PORTAL_METADATA = {
@@ -111,6 +112,14 @@ export const PORTAL_METADATA = {
     description: 'Labour attendance tracking, gate access control, shift scanning, and workforce management.',
     color: '#0f766e',
     url: 'https://sams.pydah.edu.in/login'
+  },
+  [PORTAL_IDS.CRT_PORTAL]: {
+    id: PORTAL_IDS.CRT_PORTAL,
+    title: 'CRT Portal',
+    category: 'Training & Placements',
+    description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
+    color: '#4f46e5',
+    url: process.env.CRT_PORTAL_URL || 'https://crt.pydah.edu.in/login'
   }
 };
 
