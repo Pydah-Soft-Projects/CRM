@@ -3,7 +3,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 
 const CTASection = ({ onNavigate, user }) => {
     return (
-        <section className="relative overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]" style={{
+        <section className="relative overflow-hidden font-['Poppins',sans-serif]" style={{
             paddingTop: 'clamp(2rem, 8vw, 6rem)',
             paddingBottom: 'clamp(2rem, 8vw, 6rem)',
         }}>
@@ -15,8 +15,8 @@ const CTASection = ({ onNavigate, user }) => {
                     transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
                     className="relative overflow-hidden rounded-3xl sm:rounded-[2.5rem] text-center"
                     style={{
-                        background: 'linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)',
-                        boxShadow: '0 25px 50px -12px rgba(79, 70, 229, 0.5)'
+                        background: 'linear-gradient(135deg, #071C46 0%, #0B2452 55%, #009E91 100%)',
+                        boxShadow: '0 25px 50px -12px rgba(7, 28, 70, 0.45)'
                     }}
                 >
                     {/* Dynamic Background Particles */}
@@ -55,7 +55,7 @@ const CTASection = ({ onNavigate, user }) => {
                             transition={{ delay: 0.2 }}
                             className="inline-flex items-center gap-2 text-white text-sm font-medium mb-8"
                         >
-                            <Sparkles size={16} className="text-yellow-300" />
+                            <Sparkles size={16} className="text-[#00C5B5]" />
                             <span>Transform Your Campus Today</span>
                         </motion.div>
 
@@ -74,7 +74,7 @@ const CTASection = ({ onNavigate, user }) => {
                         </motion.h2>
 
                         <motion.p
-                            className="text-indigo-100/90 leading-relaxed mb-10"
+                            className="text-slate-200/90 leading-relaxed mb-10"
                             style={{
                                 fontSize: 'clamp(1rem, 2vw, 1.25rem)',
                                 maxWidth: '600px',

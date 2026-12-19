@@ -150,10 +150,10 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] sm:text-xs font-semibold mb-3"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-[#00C5B5]/35 text-[#071C46] text-[11px] sm:text-xs font-semibold mb-3"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
-            Pydah Unified Identity Gateway
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00C5B5] animate-pulse" />
+            Campo Unified Identity Gateway
           </motion.div>
           {/* Desktop Heading */}
           <motion.h1
@@ -162,7 +162,7 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="hidden md:block text-2xl sm:text-3xl lg:text-[clamp(1.75rem,3.5vw,2.5rem)] font-extrabold text-slate-900 tracking-tight leading-tight [text-shadow:0_10px_30px_rgba(0,0,0,0.05)]"
           >
-            Central <span className="text-indigo-600">Sign-In.</span>
+            Central <span className="text-[#009E91]">Sign-In.</span>
           </motion.h1>
 
           <motion.p
@@ -243,7 +243,7 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
 
               {/* Mobile View Header: Welcome Back & Sign-In */}
               <div className="block md:hidden mb-7 text-left">
-                <p className="text-sm font-semibold text-indigo-600 mb-1">
+                <p className="text-sm font-semibold text-[#009E91] mb-1">
                   Welcome back
                 </p>
                 <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -277,7 +277,7 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
                       onChange={handleChange}
                       className={`w-full rounded-xl border-2 transition-all duration-200 focus:outline-none focus:ring-4 placeholder:text-slate-400 bg-white ${errors.username
                         ? 'border-red-300 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                        : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-200/50 hover:bg-slate-50'
+                        : 'border-slate-200 focus:border-[#00C5B5] focus:ring-[#00C5B5]/20 hover:bg-slate-50'
                         }`}
                       style={{
                         height: 'clamp(2.75rem, 4vw, 3rem)',
@@ -330,7 +330,7 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
                       onChange={handleChange}
                       className={`w-full rounded-xl border-2 transition-all duration-200 focus:outline-none focus:ring-4 placeholder:text-slate-400 bg-white ${errors.password
                         ? 'border-red-300 focus:border-red-500 focus:ring-red-200 bg-red-50/50'
-                        : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-200/50 hover:bg-slate-50'
+                        : 'border-slate-200 focus:border-[#00C5B5] focus:ring-[#00C5B5]/20 hover:bg-slate-50'
                         }`}
                       style={{
                         height: 'clamp(2.75rem, 4vw, 3rem)',
@@ -441,21 +441,7 @@ const Login = ({ portalInfo, onLoginSuccess, onBack }) => {
                   Secure authentication powered by
                 </p>
                 <p className="font-extrabold text-slate-800 tracking-tight" style={{ fontSize: 'clamp(0.9rem, 2vw, 1.05rem)' }}>
-                  PydahSoft
-                </p>
-                <p
-                  style={{
-                    fontFamily: "'Dancing Script', 'Caveat', cursive",
-                    fontSize: 'clamp(1.55rem, 4.2vw, 2.05rem)',
-                    fontWeight: 700,
-                    color: 'var(--color-primary)',
-                    letterSpacing: '0.02em',
-                    lineHeight: 1.25,
-                    marginTop: 'clamp(0.75rem, 2vw, 1.2rem)',
-                    textShadow: '0 2px 10px rgba(99, 102, 241, 0.18)'
-                  }}
-                >
-                  Proud to be a Pydian
+                  Campo
                 </p>
               </div>
             </div>

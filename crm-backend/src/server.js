@@ -7,6 +7,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { errorHandler } from './middleware/error.middleware.js';
 import { connectDatabase } from './config/database.js';
+import { PORTAL_IDS } from './config/constants.js';
+import { getOrganizationConfig, getOrganizationPortalById, getCachedOrganizationOrigins } from './services/campo.service.js';
 import authRoutes from './routes/auth.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -22,63 +24,48 @@ const PORT = process.env.PORT || 3000;
 app.use(helmet());
 
 // CORS configuration
-// Parse CORS_ORIGIN from env (comma-separated) and add production URLs
+// Parse CORS_ORIGIN from env (comma-separated) and combine with localhost dev origins + Campo organization origins
 const corsOrigins = [];
 if (process.env.CORS_ORIGIN) {
-  // Split comma-separated origins
-  corsOrigins.push(...process.env.CORS_ORIGIN.split(',').map(origin => origin.trim()));
+  corsOrigins.push(...process.env.CORS_ORIGIN.split(',').map(origin => origin.trim()).filter(Boolean));
 } else {
-  // Default localhost origins
   corsOrigins.push('http://localhost:5173');
 }
 
-// Add production URLs
-const productionOrigins = [
-  'https://crm.pydah.edu.in',           // Production CRM frontend
-  'https://sdms.pydah.edu.in',          // Production student portal Custom Domain
-  'https://pydahsdms.vercel.app',        // Production student portal
-  'https://admissions.pydah.edu.in', // Development portal application
-  'https://hrms.pydah.edu.in',          // HRMS portal (SSO redirect target; may call CRM backend from browser)
-  'https://hostel.pydah.edu.in',        // Hostel management system production
-  'https://hms.pydahsoft.in',            // Hostel management system (HMS) production (legacy)
-  'http://localhost:3000',               // Local hostel software (and/or student/HRMS portal in dev)
-  'http://localhost:5000',               // Local HRMS backend
-  'http://localhost:5173',               // Local CRM frontend
-  'http://localhost:5175',               // Local Transport frontend
-  'http://localhost:5174',               // Local Fee Management frontend               // Local Fee Management backend
-  'https://pydah-fee-management.vercel.app', // Production Fee Management
-  'https://fees.pydah.edu.in',               // Production Fee Management Custom Domain
-  'https://pydah-transport.vercel.app',      // Production Transport
-  'https://transport.pydah.edu.in',          // Production Transport Custom Domain
-  'https://academic.pydah.edu.in',           // Production Academic Portal
-  'https://acad.pydah.edu.in',               // Production Academic Portal (short domain)
-  'https://ems.pydah.edu.in',                // Production Examination Management System
-  'https://stationary.pydah.edu.in',         // Production Stationary Management
-  'https://srs.pydah.edu.in',                // Production Staff Recruitment System
-  'https://sams.pydah.edu.in',               // Production SAMS (Labour Management)
-  'https://crt.pydah.edu.in',                // Production CRT Portal
-  'https://crt.pydahsoft.in',                // Legacy CRT Portal domain
-  'http://localhost:5176',                   // Local Stationary frontend
-  'http://localhost:5177',                   // Local dev port
-  'http://localhost:5178',                   // Local SRS frontend
-  'http://localhost:5001',                   // Local SRS backend
-  'http://localhost:5179',                   // Local SAMS frontend
-  'http://localhost:5002',                   // Local SAMS backend
-  'https://library.pydah.edu.in',            // Production Library Management
-  'http://localhost:5180',                   // Local Library frontend
-  'http://localhost:5003',                   // Local Library backend
-  'https://maintenance.pydah.edu.in',        // Production Maintenance & Support Portal
-  'https://maintenance-backend.pydah.edu.in', // Production Maintenance Backend
-  'http://localhost:5005'                    // Local Maintenance backend
+if (process.env.FRONTEND_URL) {
+  corsOrigins.push(process.env.FRONTEND_URL.trim());
+}
+
+const localDevOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5000',
+  'http://localhost:5001',
+  'http://localhost:5002',
+  'http://localhost:5003',
+  'http://localhost:5005',
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:5175',
+  'http://localhost:5176',
+  'http://localhost:5177',
+  'http://localhost:5178',
+  'http://localhost:5179',
+  'http://localhost:5180'
 ];
 
-// Combine and remove duplicates
-const allOrigins = [...new Set([...corsOrigins, ...productionOrigins])];
+const staticAllowedOrigins = new Set([...corsOrigins, ...localDevOrigins]);
 
-console.log(`[CORS] Allowed origins:`, allOrigins);
+console.log(`[CORS] Static allowed origins:`, Array.from(staticAllowedOrigins));
 
 app.use(cors({
-  origin: allOrigins,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const dynamicOrigins = getCachedOrganizationOrigins();
+    if (staticAllowedOrigins.has(origin) || dynamicOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -121,11 +108,15 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Add this route in the CRM Backend server code to redirect old Transport QR scans
-app.get('/verify-transport/:id', (req, res) => {
-    const transportFrontendUrl = 'https://transport.pydah.edu.in';
-    const redirectUrl = `${transportFrontendUrl}/verify-transport/${encodeURIComponent(req.params.id)}`;
-    res.redirect(301, redirectUrl);
+// Redirect old Transport QR scans using Campo organization transport portal URL
+app.get('/verify-transport/:id', async (req, res) => {
+  const transportPortal = await getOrganizationPortalById(PORTAL_IDS.TRANSPORT_MANAGEMENT);
+  const transportFrontendUrl = transportPortal?.baseUrl || (transportPortal?.url ? new URL(transportPortal.url).origin : '');
+  if (!transportFrontendUrl) {
+    return res.status(404).json({ success: false, message: 'Transport portal is not configured for this organization' });
+  }
+  const redirectUrl = `${transportFrontendUrl}/verify-transport/${encodeURIComponent(req.params.id)}`;
+  return res.redirect(301, redirectUrl);
 });
 
 
@@ -185,6 +176,10 @@ app.listen(PORT, async () => {
   // Connect to database
   try {
     await connectDatabase();
+    const orgConfig = await getOrganizationConfig();
+    if (orgConfig) {
+      console.log(`✅ Campo organization loaded: ${orgConfig.organizationName} (${orgConfig.organizationCode}) with ${orgConfig.portals.length} applications`);
+    }
   } catch (error) {
     console.error('⚠️  Database connection failed. Some features may not work.');
     console.error('   Make sure MySQL is running and database credentials are correct.');

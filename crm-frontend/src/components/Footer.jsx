@@ -19,7 +19,7 @@ const Footer = ({ onOpenInstall }) => {
         { name: 'Fee Management', id: 'fee-management' },
         { name: 'Transport Hub', id: 'transport-management' },
         { name: 'HRMS & Payroll', id: 'hrms' },
-        { name: 'Hostel Automation', id: 'hostel-automation' },
+        { name: 'Hostel Management', id: 'hostel-automation' },
         { name: 'Stationary Management', id: 'stationary-management' },
         { name: 'Staff Recruitment', id: 'staff-recruitment' },
         { name: 'Labour Management (SAMS)', id: 'sams' },
@@ -36,7 +36,7 @@ const Footer = ({ onOpenInstall }) => {
     ];
 
     return (
-        <footer id="contact" className="w-full relative bg-[#07090E] text-white pt-8 sm:pt-20 pb-10 border-t-[4px] border-indigo-500 overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]">
+        <footer id="contact" className="w-full relative bg-[#061638] text-white pt-8 sm:pt-20 pb-10 border-t-[4px] border-[#00C5B5] overflow-hidden font-['Poppins',sans-serif]">
             <div className="w-full px-6 sm:px-12 lg:px-20 flex flex-col justify-between">
                 
                 {/* Top Section: 4 Columns */}
@@ -46,10 +46,10 @@ const Footer = ({ onOpenInstall }) => {
                     <div className="col-span-2 md:col-span-1 lg:col-span-1 space-y-5 md:space-y-6">
                         <div>
                             <h3 className="text-2xl font-bold tracking-wider text-white">
-                                PYDAH<span className="text-indigo-400">SOFT</span>
+                                CAM<span className="text-[#00C5B5]">PO</span>
                             </h3>
-                            <p className="text-[11px] font-bold tracking-[0.25em] text-indigo-400 uppercase mt-1">
-                                Organization
+                            <p className="text-[11px] font-bold tracking-[0.25em] text-[#00C5B5] uppercase mt-1">
+                                Campus Intelligence
                             </p>
                         </div>
                         <p className="text-slate-300 text-sm md:text-base leading-relaxed">
@@ -81,8 +81,8 @@ const Footer = ({ onOpenInstall }) => {
                                     className="w-10 h-10 rounded-xl object-contain bg-slate-900 p-1 border border-white/10 shrink-0 group-hover:scale-105 transition-transform"
                                 />
                                 <div className="min-w-0">
-                                    <div className="text-[10px] uppercase font-bold tracking-wider text-indigo-400">PWA App Available</div>
-                                    <div className="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">Download Campo CRM</div>
+                                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#00C5B5]">PWA App Available</div>
+                                    <div className="text-xs font-bold text-white group-hover:text-[#00C5B5] transition-colors">Download Campo CRM</div>
                                 </div>
                             </button>
                         </div>
@@ -132,20 +132,20 @@ const Footer = ({ onOpenInstall }) => {
                         </h4>
                         <ul className="space-y-4 md:space-y-6">
                             <li className="flex gap-3 items-start">
-                                <MapPin size={18} className="text-indigo-400 shrink-0 mt-0.5" />
+                                <MapPin size={18} className="text-[#00C5B5] shrink-0 mt-0.5" />
                                 <span className="text-slate-300 leading-relaxed text-sm">
                                     Campus Intelligence Hub, India &bull; Serving educational institutions
                                 </span>
                             </li>
                             <li className="flex gap-3 items-center">
-                                <Phone size={18} className="text-indigo-400 shrink-0" />
+                                <Phone size={18} className="text-[#00C5B5] shrink-0" />
                                 <span className="text-slate-300 text-sm">+91 9951354444</span>
                             </li>
                             <li className="flex gap-3 items-center">
-                                <Mail size={18} className="text-indigo-400 shrink-0" />
+                                <Mail size={18} className="text-[#00C5B5] shrink-0" />
                                 <a
                                     href="mailto:team@campo.in"
-                                    className="text-slate-300 hover:text-indigo-400 transition-colors duration-200 text-sm"
+                                    className="text-slate-300 hover:text-[#00C5B5] transition-colors duration-200 text-sm"
                                 >
                                     team@campo.in
                                 </a>
@@ -157,19 +157,19 @@ const Footer = ({ onOpenInstall }) => {
                 {/* Massive Brand Name Display */}
                 <div className="w-full text-center select-none overflow-hidden my-6 md:my-10">
                     <h2 className="text-[13vw] font-black tracking-tighter leading-none text-white whitespace-nowrap block">
-                        PYDAH<span className="text-indigo-500">SOFT</span>
+                        CAM<span className="text-[#00C5B5]">PO</span>
                     </h2>
                 </div>
 
                 {/* Bottom Bar */}
                 <div className="w-full pt-8 pb-4 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400 font-medium">
                     <p>
-                        &copy; {new Date().getFullYear()} PYDAH SOFT. All Rights Reserved.
+                        &copy; {new Date().getFullYear()} Campo. All Rights Reserved.
                     </p>
                     <div className="flex gap-6 sm:gap-8 items-center">
-                        <a href="#" className="hover:text-indigo-400 transition-colors duration-200">Terms of Service</a>
-                        <a href="#" className="hover:text-indigo-400 transition-colors duration-200">Privacy Policy</a>
-                        <a href="#" className="hover:text-indigo-400 transition-colors duration-200">Cookie Policy</a>
+                        <a href="#" className="hover:text-[#00C5B5] transition-colors duration-200">Terms of Service</a>
+                        <a href="#" className="hover:text-[#00C5B5] transition-colors duration-200">Privacy Policy</a>
+                        <a href="#" className="hover:text-[#00C5B5] transition-colors duration-200">Cookie Policy</a>
                     </div>
                 </div>
             </div>

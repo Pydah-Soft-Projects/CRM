@@ -2,38 +2,26 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useRef, useEffect } from 'react';
 import { Search, RotateCcw, ChevronLeft, ChevronRight, LayoutDashboard, Package, CreditCard, PieChart } from 'lucide-react';
 
-const tabs = [
-    {
-        id: 'student',
-        name: 'Student Portal',
-        displayUrl: 'https://sdms.pydah.edu.in/',
-        redirectUrl: 'https://sdms.pydah.edu.in/',
+const BrowserMock = ({ portals = [] }) => {
+    const tabs = portals.slice(0, 3).map((portal) => ({
+        id: portal.portalId || portal.id,
+        name: portal.title,
+        displayUrl: portal.baseUrl || portal.url || '',
+        redirectUrl: portal.url || portal.baseUrl || '',
         icon: LayoutDashboard,
-        color: '#8B4513',
-        bgColor: '#FAF3E0'
-    },
-    {
-        id: 'hostel',
-        name: 'Hostel CRM',
-        displayUrl: 'hostel.pydah.edu.in',
-        redirectUrl: 'https://hostel.pydah.edu.in',
-        icon: Package,
-        color: '#0ea5e9',
-        bgColor: '#F0F9FF'
-    },
-    {
-        id: 'hrms',
-        name: 'Payroll & HRMS',
-        displayUrl: 'li-hrms.vercel.app',
-        redirectUrl: 'https://hrms.pydah.edu.in',
-        icon: CreditCard,
-        color: '#10b981',
-        bgColor: '#F0FDF4'
-    }
-];
+        color: portal.color || '#2563eb',
+        bgColor: '#F8FAFC'
+    }));
 
-const BrowserMock = () => {
-    const [activeTab, setActiveTab] = useState(tabs[0]);
+    const [activeTab, setActiveTab] = useState(tabs[0] || {
+        id: 'portal',
+        name: 'Campus Portal',
+        displayUrl: '',
+        redirectUrl: '',
+        icon: LayoutDashboard,
+        color: '#2563eb',
+        bgColor: '#F8FAFC'
+    });
     const containerRef = useRef(null);
     const [scale, setScale] = useState(1);
     const [isMobile, setIsMobile] = useState(false);

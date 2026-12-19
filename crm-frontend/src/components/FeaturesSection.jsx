@@ -3,7 +3,7 @@ import CloudIllustrations from './CloudIllustrations';
 
 const FeaturesSection = () => {
     return (
-        <section id="features" className="relative bg-gradient-to-b from-white to-slate-50 font-['Plus_Jakarta_Sans',sans-serif]" style={{
+        <section id="features" className="relative bg-gradient-to-b from-white to-[#F7F9FC] font-['Poppins',sans-serif]" style={{
             paddingTop: 'clamp(2rem, 8vw, 6rem)',
             paddingBottom: 'clamp(2rem, 8vw, 6rem)',
             overflowX: 'hidden'
@@ -24,8 +24,8 @@ const FeaturesSection = () => {
                             marginBottom: 'clamp(1rem, 2.5vw, 1.5rem)',
                         }}
                     >
-                        <span className="block md:inline text-slate-900">An Integrated </span>
-                        <span className="block md:inline text-indigo-600">Institutional Core.</span>
+                        <span className="block md:inline text-[#071C46]">An Integrated </span>
+                        <span className="block md:inline text-[#009E91]">Institutional Core.</span>
                     </motion.h2>
                     <p
                         className="leading-relaxed text-slate-600 text-xs sm:text-sm md:text-lg lg:text-xl max-w-[340px] sm:max-w-[540px] md:max-w-3xl lg:max-w-none mx-auto text-center"
@@ -34,7 +34,7 @@ const FeaturesSection = () => {
                         }}
                     >
                         Experience the power of a fully connected campus where every module—from admissions to examinations—talks to the central nervous system.
-                        <span className="block mt-1 md:mt-2 font-medium text-indigo-500">
+                        <span className="block mt-1 md:mt-2 font-medium text-[#009E91]">
                             One Source of Truth. Infinite Possibilities.
                         </span>
                     </p>

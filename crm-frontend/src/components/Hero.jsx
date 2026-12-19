@@ -80,7 +80,7 @@ const Hero = ({ onNavigate, user }) => {
 
     return (
         <section
-            className="min-h-screen flex flex-col justify-between md:flex-row md:items-center relative overflow-x-hidden bg-[#F8FAFD] md:bg-[url('/Modern_CRM_Platform_Background.webp')] md:bg-cover md:bg-[position:right_center] md:bg-no-repeat pt-[98px] md:pt-[100px] pb-0 md:pb-12 font-['Plus_Jakarta_Sans',sans-serif]"
+            className="min-h-screen flex flex-col justify-between md:flex-row md:items-center relative overflow-x-hidden bg-[#F7F9FC] md:bg-[url('/Modern_CRM_Platform_Background.webp')] md:bg-cover md:bg-[position:right_center] md:bg-no-repeat pt-[98px] md:pt-[100px] pb-0 md:pb-12 font-['Poppins',sans-serif]"
         >
             <div
                 className="section-container flex-1 flex flex-col justify-between md:grid md:grid-cols-[1fr_1.3fr] items-center w-full pt-2 md:pt-8 pb-0 md:pb-8"
@@ -114,7 +114,7 @@ const Hero = ({ onNavigate, user }) => {
                                 {' '}
                                 <span
                                     className="bg-gradient-to-r bg-clip-text text-transparent animate-text-gradient inline-block"
-                                    style={{ backgroundImage: 'linear-gradient(to right, #0284c7 0%, #00C49F 50%, #0ea5e9 100%)' }}
+                                    style={{ backgroundImage: 'linear-gradient(to right, #071C46 0%, #00C5B5 55%, #009E91 100%)' }}
                                 >
                                     {displayedHighlight}
                                 </span>
@@ -200,10 +200,10 @@ const Hero = ({ onNavigate, user }) => {
                             type="button"
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="text-white rounded-xl font-bold whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 shadow-md"
+                            className="text-white rounded-xl font-semibold whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 shadow-md"
                             style={{
-                                backgroundColor: '#4f46e5',
-                                boxShadow: '0 10px 25px -5px rgba(79, 70, 229, 0.35)',
+                                backgroundColor: '#071C46',
+                                boxShadow: '0 10px 25px -5px rgba(7, 28, 70, 0.35)',
                                 lineHeight: '1.5'
                             }}
                             onClick={() => {
@@ -219,7 +219,7 @@ const Hero = ({ onNavigate, user }) => {
                             type="button"
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="rounded-xl font-semibold bg-white whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 border border-slate-200 text-slate-800 hover:bg-slate-50 shadow-xs"
+                            className="rounded-xl font-semibold bg-white whitespace-nowrap transition-all duration-200 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm md:text-base cursor-pointer relative z-30 border border-slate-200 text-[#071C46] hover:border-[#00C5B5] hover:bg-[#F7F9FC] shadow-xs"
                             onClick={() => {
                                 if (typeof onNavigate === 'function') {
                                     onNavigate('portals');

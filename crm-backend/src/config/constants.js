@@ -33,7 +33,8 @@ export const PORTAL_METADATA = {
     category: 'Academics & Faculty',
     description: 'Course curriculum delivery, syllabus schedules, faculty workloads, and timetable.',
     color: '#0d9488',
-    url: 'https://acad.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.ACADEMIC_PORTAL_URL || ''
   },
   [PORTAL_IDS.ADMISSIONS_CRM]: {
     id: PORTAL_IDS.ADMISSIONS_CRM,
@@ -41,7 +42,8 @@ export const PORTAL_METADATA = {
     category: 'Enrollment Management',
     description: 'Student inquiry pipeline, counselor workflows, and institutional admissions.',
     color: '#0284c7',
-    url: 'https://admissions.pydah.edu.in/auth/login'
+    loginPath: '/auth/login',
+    url: process.env.ADMISSIONS_PORTAL_URL || ''
   },
   [PORTAL_IDS.EXAMINATION_PORTAL]: {
     id: PORTAL_IDS.EXAMINATION_PORTAL,
@@ -49,7 +51,8 @@ export const PORTAL_METADATA = {
     category: 'Exams & Assessment',
     description: 'Examination scheduling, hall tickets, marks evaluation, and result processing.',
     color: '#ea580c',
-    url: 'https://ems.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.EXAMINATION_PORTAL_URL || ''
   },
   [PORTAL_IDS.FEE_MANAGEMENT]: {
     id: PORTAL_IDS.FEE_MANAGEMENT,
@@ -57,15 +60,17 @@ export const PORTAL_METADATA = {
     category: 'Financial Operations',
     description: 'Tuition collection, pending balances, invoice records, and reconciliation.',
     color: '#059669',
-    url: 'https://fees.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.FEE_PORTAL_URL || ''
   },
   [PORTAL_IDS.HOSTEL_AUTOMATION]: {
     id: PORTAL_IDS.HOSTEL_AUTOMATION,
-    title: 'Hostel Automation',
+    title: 'Hostel Management',
     category: 'Facility Management',
     description: 'Campus room allotments, warden logs, hostel passes, and mess management.',
     color: '#db2777',
-    url: 'https://hostel.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.HOSTEL_PORTAL_URL || ''
   },
   [PORTAL_IDS.HRMS]: {
     id: PORTAL_IDS.HRMS,
@@ -73,7 +78,8 @@ export const PORTAL_METADATA = {
     category: 'Staff Operations',
     description: 'Staff directory, biometric attendance, salary payroll, and leave management.',
     color: '#7c3aed',
-    url: 'https://hrms.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.HRMS_PORTAL_URL || ''
   },
   [PORTAL_IDS.STATIONARY_MANAGEMENT]: {
     id: PORTAL_IDS.STATIONARY_MANAGEMENT,
@@ -81,7 +87,8 @@ export const PORTAL_METADATA = {
     category: 'Inventory & Operations',
     description: 'Stationary stock distribution, inventory logs, sub-admin privileges, and campus allocations.',
     color: '#4f46e5',
-    url: process.env.STATIONARY_PORTAL_URL || 'https://stationary.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.STATIONARY_PORTAL_URL || ''
   },
   [PORTAL_IDS.STUDENT_PORTAL]: {
     id: PORTAL_IDS.STUDENT_PORTAL,
@@ -89,7 +96,8 @@ export const PORTAL_METADATA = {
     category: 'Learning & Academics',
     description: 'Central student profile, academic records, digital schedules, and updates.',
     color: '#2563eb',
-    url: 'https://sdms.pydah.edu.in/student/login'
+    loginPath: '/student/login',
+    url: process.env.STUDENT_PORTAL_URL || ''
   },
   [PORTAL_IDS.TRANSPORT_MANAGEMENT]: {
     id: PORTAL_IDS.TRANSPORT_MANAGEMENT,
@@ -97,7 +105,8 @@ export const PORTAL_METADATA = {
     category: 'Logistics Hub',
     description: 'Fleet vehicle tracking, bus transit routes, stops, and driver schedules.',
     color: '#d97706',
-    url: 'https://transport.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.TRANSPORT_PORTAL_URL || ''
   },
   [PORTAL_IDS.STAFF_RECRUITMENT]: {
     id: PORTAL_IDS.STAFF_RECRUITMENT,
@@ -105,7 +114,8 @@ export const PORTAL_METADATA = {
     category: 'Hiring & Talent Acquisition',
     description: 'Faculty and staff recruitment pipeline, panel interviews, candidate screening, and hiring approvals.',
     color: '#0891b2',
-    url: 'https://srs.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.SRS_PORTAL_URL || ''
   },
   [PORTAL_IDS.SAMS]: {
     id: PORTAL_IDS.SAMS,
@@ -113,7 +123,8 @@ export const PORTAL_METADATA = {
     category: 'Workforce & Operations',
     description: 'Labour attendance tracking, gate access control, shift scanning, and workforce management.',
     color: '#0f766e',
-    url: 'https://sams.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.SAMS_PORTAL_URL || ''
   },
   [PORTAL_IDS.CRT_PORTAL]: {
     id: PORTAL_IDS.CRT_PORTAL,
@@ -121,7 +132,8 @@ export const PORTAL_METADATA = {
     category: 'Training & Placements',
     description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
     color: '#4f46e5',
-    url: process.env.CRT_PORTAL_URL || 'https://crt.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.CRT_PORTAL_URL || ''
   },
   [PORTAL_IDS.LIBRARY_MANAGEMENT]: {
     id: PORTAL_IDS.LIBRARY_MANAGEMENT,
@@ -129,7 +141,8 @@ export const PORTAL_METADATA = {
     category: 'Academic Resources',
     description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
     color: '#b45309',
-    url: process.env.LIBRARY_PORTAL_URL || 'https://library.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.LIBRARY_PORTAL_URL || ''
   },
   [PORTAL_IDS.MAINTENANCE_PORTAL]: {
     id: PORTAL_IDS.MAINTENANCE_PORTAL,
@@ -137,7 +150,8 @@ export const PORTAL_METADATA = {
     category: 'Campus Operations',
     description: 'Campus maintenance requests, ticket tracking, task assignments, and facility support.',
     color: '#0ea5e9',
-    url: process.env.MAINTENANCE_PORTAL_URL || 'https://maintenance.pydah.edu.in/login'
+    loginPath: '/login',
+    url: process.env.MAINTENANCE_PORTAL_URL || ''
   }
 };
 

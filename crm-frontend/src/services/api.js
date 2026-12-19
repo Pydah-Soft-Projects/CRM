@@ -192,50 +192,38 @@ export const authAPI = {
   },
 };
 
+let cachedOrgPortals = [];
+
 /**
- * Portal ID mapping
- * Maps portal URLs to backend portal IDs
+ * Portal Discovery API (backed by Campo DB via ORGANIZATION_CODE)
  */
-export const PORTAL_IDS = {
-  'https://admissions.pydah.edu.in': 'admissions-crm',
-  'https://sdms.pydah.edu.in': 'student-portal',
-  'https://pydahsdms.vercel.app': 'student-portal',
-  'https://hostel.pydah.edu.in': 'hostel-automation',
-  'https://hostel.pydah.edu.in/login': 'hostel-automation',
-  'https://hms.pydahsoft.in': 'hostel-automation',
-  'https://hms.pydahsoft.in/login': 'hostel-automation',
-  'https://hrms.pydahsoft.in': 'hrms',
-  'https://hrms.pydah.edu.in': 'hrms', // HRMS portal
-  'http://localhost:3000': 'hostel-automation', // Hostel software (local dev; HRMS local may use another port)
-  'https://pydah-fee-management.vercel.app': 'fee-management',
-  'https://fees.pydah.edu.in': 'fee-management',
-  'https://pydah-transport.vercel.app': 'transport-management',
-  'https://transport.pydah.edu.in': 'transport-management',
-  'https://academic.pydah.edu.in': 'academic-portal',
-  'https://academic.pydah.edu.in/login': 'academic-portal',
-  'https://acad.pydah.edu.in': 'academic-portal',
-  'https://acad.pydah.edu.in/login': 'academic-portal',
-  'https://ems.pydah.edu.in': 'examination-portal',
-  'https://ems.pydah.edu.in/login': 'examination-portal',
-  'https://stationary.pydah.edu.in': 'stationary-management',
-  'https://stationary.pydah.edu.in/login': 'stationary-management',
-  'https://srs.pydah.edu.in': 'staff-recruitment',
-  'https://srs.pydah.edu.in/login': 'staff-recruitment',
-  'https://sams.pydah.edu.in': 'sams',
-  'https://sams.pydah.edu.in/login': 'sams',
-  'https://crt.pydah.edu.in': 'crt-portal',
-  'https://crt.pydah.edu.in/login': 'crt-portal',
-  'https://library.pydah.edu.in': 'library-management',
-  'https://library.pydah.edu.in/login': 'library-management',
-  'https://maintenance.pydah.edu.in': 'maintenance-portal',
-  'https://maintenance.pydah.edu.in/login': 'maintenance-portal'
+export const portalAPI = {
+  getOrganizationPortals: async () => {
+    const response = await apiRequest('/auth/organization-portals', {
+      method: 'GET',
+    });
+    if (response?.success && Array.isArray(response?.data?.portals)) {
+      cachedOrgPortals = response.data.portals;
+    }
+    return response;
+  },
 };
 
 /**
- * Get portal ID from URL
+ * Get portal ID from URL using dynamically loaded organization portals
  */
 export const getPortalIdFromUrl = (url) => {
-  return PORTAL_IDS[url] || null;
+  if (!url) return null;
+  try {
+    const targetOrigin = new URL(url).origin;
+    const match = cachedOrgPortals.find((p) => {
+      const pOrigin = p.baseUrl || (p.url ? new URL(p.url).origin : '');
+      return pOrigin === targetOrigin || p.url === url;
+    });
+    return match ? match.portalId || match.id : null;
+  } catch {
+    return null;
+  }
 };
 
 /**
@@ -393,7 +381,7 @@ const parseExpiryTime = (expiresIn) => {
 
 export default {
   authAPI,
-  PORTAL_IDS,
+  portalAPI,
   getPortalIdFromUrl,
   cachePortalToken,
   getCachedPortalToken,

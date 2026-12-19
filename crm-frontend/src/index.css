@@ -1,26 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap');
 @import "tailwindcss";
 
-/* Tailwind v4 Theme Configuration - Using @theme directive */
+/* Tailwind v4 Theme Configuration - Campo Theme */
 @theme {
-  /* Custom Colors - Tailwind v4 format */
-  --color-primary: #6366f1;
-  --color-primary-light: #818cf8;
-  --color-secondary: #0ea5e9;
-  --color-campo-navy: #0a1128;
-  --color-campo-teal: #00c49f;
-  --color-bg-cloud: #f8fafc;
+  /* Campo Brand Colors */
+  --color-primary: #071C46;
+  --color-primary-light: #0B2452;
+  --color-secondary: #00C5B5;
+  --color-campo-navy: #071C46;
+  --color-campo-deep: #061638;
+  --color-campo-secondary: #0B2452;
+  --color-campo-teal: #00C5B5;
+  --color-campo-teal-dark: #009E91;
+  --color-campo-teal-mint: #00DF8F;
+  --color-bg-cloud: #F7F9FC;
   --color-bg-white: #ffffff;
-  --color-text-main: #0a1128;
-  --color-text-muted: #64748b;
+  --color-text-main: #14213D;
+  --color-text-muted: #64748B;
   --color-border-soft: #e2e8f0;
 
   /* Custom Font Family */
-  --font-family-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-family-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
   /* Custom Shadows */
-  --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --shadow-soft: 0 1px 2px rgba(7, 28, 70, 0.04), 0 8px 24px -10px rgba(7, 28, 70, 0.08);
+  --shadow-glass: 0 8px 32px 0 rgba(7, 28, 70, 0.08);
 }
 
 /* Base Theme Variables */
@@ -59,7 +63,7 @@ button {
   font-family: inherit;
 }
 
-/* Cloudy background effect - Keep as utility class */
+/* Campo subtle grid + soft teal/navy ambiance */
 .cloud-bg {
   position: fixed;
   top: 0;
@@ -67,9 +71,13 @@ button {
   width: 100%;
   height: 100%;
   z-index: -10;
-  background: radial-gradient(circle at 20% 20%, #eff6ff 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, #f5f3ff 0%, transparent 40%);
-  opacity: 0.6;
+  background-color: #F7F9FC;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(0, 197, 181, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(7, 28, 70, 0.06) 0%, transparent 45%),
+    linear-gradient(to right, rgba(7, 28, 70, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 28, 70, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
 /* Glassmorphism - Keep as utility class */
@@ -135,23 +143,23 @@ button {
   --spacing-gap-lg: clamp(2rem, 5vw, 4rem);
 }
 
-/* Standardized Button Styles - Using CSS variables for compatibility */
+/* Standardized Button Styles - Campo Navy & Teal */
 .btn-primary {
   padding: clamp(0.75rem, 2vw, 0.875rem) clamp(1.5rem, 4vw, 2rem);
-  background-color: var(--color-primary);
+  background-color: var(--color-campo-navy);
   color: white;
-  border-radius: var(--radius-md);
-  font-weight: 700;
+  border-radius: 0.75rem;
+  font-weight: 600;
   font-size: clamp(0.875rem, 2vw, 1rem);
-  box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 10px 24px -6px rgba(7, 28, 70, 0.35);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   @apply flex items-center justify-center gap-2;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.4);
-  background-color: var(--color-primary-light);
+  box-shadow: 0 14px 28px -6px rgba(7, 28, 70, 0.45);
+  background-color: var(--color-campo-secondary);
 }
 
 .btn-primary:active {
@@ -161,9 +169,9 @@ button {
 .btn-secondary {
   padding: clamp(0.75rem, 2vw, 0.875rem) clamp(1.5rem, 4vw, 2rem);
   background-color: white;
-  color: var(--color-text-main);
+  color: var(--color-campo-navy);
   border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-md);
+  border-radius: 0.75rem;
   font-weight: 600;
   font-size: clamp(0.875rem, 2vw, 1rem);
   transition: all 0.2s ease;
@@ -171,7 +179,8 @@ button {
 
 .btn-secondary:hover {
   background-color: var(--color-bg-cloud);
-  border-color: var(--color-primary-light);
+  border-color: var(--color-campo-teal);
+  color: var(--color-campo-teal-dark);
   transform: translateY(-2px);
 }
 

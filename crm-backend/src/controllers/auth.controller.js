@@ -29,6 +29,7 @@ import { findExaminationUser } from '../models/examination.model.js';
 import { getFeeDb, getStationaryDb, getSRSDb, getSAMSDb } from '../config/database.js';
 import { decryptToken } from '../services/encryption.service.js';
 import { HTTP_STATUS, ERROR_MESSAGES, SUCCESS_MESSAGES, TOKEN_TYPES, PORTAL_IDS, PORTAL_METADATA } from '../config/constants.js';
+import { getOrganizationConfig, getOrganizationPortals, getOrganizationPortalById } from '../services/campo.service.js';
 
 // Helper to determine if user has HRMS superadmin status
 export const resolveIsSuperAdmin = async (userOrDecoded, email = null, username = null) => {
@@ -2223,9 +2224,10 @@ export const switchPortal = async (req, res, next) => {
       }
     );
 
-    // 6. Build target redirect URL
-    const portalMeta = PORTAL_METADATA[targetPortalId] || (targetPortalId === 'stationary' ? PORTAL_METADATA[PORTAL_IDS.STATIONARY_MANAGEMENT] : null);
-    let baseUrl = portalMeta ? portalMeta.url : 'https://crm.pydah.edu.in';
+    // 6. Build target redirect URL from Campo organization config (no hardcoded domains)
+    const portalMeta = await getOrganizationPortalById(targetPortalId);
+    const orgConfig = await getOrganizationConfig();
+    let baseUrl = portalMeta?.url || orgConfig?.mainPortalUrl || process.env.FRONTEND_URL || 'http://localhost:5173';
 
     // Special logic for Student Portal (staff vs student entrypoint)
     if (targetPortalId === PORTAL_IDS.STUDENT_PORTAL) {
@@ -2343,7 +2345,8 @@ export const getUserPortals = async (req, res, next) => {
 
     const isMasterAdmin = await resolveIsSuperAdmin(userObj, userObj.email, userObj.username);
 
-    const accessible = Object.values(PORTAL_METADATA).filter(p => {
+    const orgPortals = await getOrganizationPortals();
+    const accessible = orgPortals.filter(p => {
       if (isMasterAdmin) return true;
       return resolvedPortals.includes(p.id);
     });
@@ -2359,11 +2362,39 @@ export const getUserPortals = async (req, res, next) => {
           profilePhoto: userObj.profilePhoto || null
         },
         portals: accessible,
-        allPortals: Object.values(PORTAL_METADATA)
+        allPortals: orgPortals
       }
     });
   } catch (error) {
     console.error('[getUserPortals] Error:', error.message);
+    next(error);
+  }
+};
+
+/**
+ * Get organization portals configured in Campo DB for ORGANIZATION_CODE
+ * GET /auth/organization-portals
+ */
+export const getOrganizationPortalsHandler = async (req, res, next) => {
+  try {
+    const orgConfig = await getOrganizationConfig();
+    const portals = await getOrganizationPortals();
+
+    return res.status(HTTP_STATUS.OK).json({
+      success: true,
+      data: {
+        organization: orgConfig
+          ? {
+              organizationCode: orgConfig.organizationCode,
+              organizationName: orgConfig.organizationName,
+              mainPortalUrl: orgConfig.mainPortalUrl
+            }
+          : null,
+        portals
+      }
+    });
+  } catch (error) {
+    console.error('[getOrganizationPortals] Error:', error.message);
     next(error);
   }
 };
@@ -2374,5 +2405,6 @@ export default {
   validateUserCredentials,
   verifyToken,
   switchPortal,
-  getUserPortals
+  getUserPortals,
+  getOrganizationPortalsHandler
 };

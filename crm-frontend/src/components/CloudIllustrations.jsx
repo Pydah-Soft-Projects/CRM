@@ -9,7 +9,7 @@ const EcosystemDiagram = () => {
     const modules = [
         // Left Side Nodes
         { id: 'intelligence', label: 'Campus Intelligence', icon: Brain, emoji: '🧠', color: '#8b5cf6', x: -350, y: -120 },
-        { id: 'hostel', label: 'Hostel Automation', icon: Home, emoji: '🏡', color: '#6366f1', x: -350, y: 120 },
+        { id: 'hostel', label: 'Hostel Management', icon: Home, emoji: '🏡', color: '#6366f1', x: -350, y: 120 },
         { id: 'hr', label: 'Human Resources', icon: UserRound, emoji: '👥', color: '#ec4899', x: -280, y: 280 },
         { id: 'engagement', label: 'Campus Engagement', icon: Activity, emoji: '🤝', color: '#64748b', x: -280, y: -280 },
 

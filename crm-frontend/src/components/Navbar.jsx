@@ -3,122 +3,37 @@ import { Menu, X, ChevronDown, Users, Home, ClipboardCheck, UserCircle, CreditCa
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-const solutions = [
-  {
-    title: 'Admission Portal',
-    desc: 'Next-generation enrollment and lead management.',
-    url: 'https://admissions.pydah.edu.in',
-    icon: Users,
-    color: '#0ea5e9',
-    portalId: 'admissions-crm'
-  },
-  {
-    title: 'Student Portal',
-    desc: 'Unified dashboard for student academics and life.',
-    url: 'https://sdms.pydah.edu.in',
-    icon: UserCircle,
-    color: '#f59e0b',
-    portalId: 'student-portal'
-  },
-  {
-    title: 'Fee Management',
-    desc: 'Streamline institutional finance and fee collection.',
-    url: 'https://fees.pydah.edu.in/login',
-    icon: ReceiptText,
-    color: '#00a6ffff',
-    portalId: 'fee-management'
-  },
-  {
-    title: 'Transport Management',
-    desc: 'Optimize campus logistics and fleet tracking.',
-    url: 'https://pydah-transport.vercel.app/login',
-    icon: Bus,
-    color: '#0f73ffff',
-    portalId: 'transport-management'
-  },
-  {
-    title: 'Hostel Automation',
-    desc: 'Smart and secure student residency management.',
-    url: 'https://hostel.pydah.edu.in',
-    icon: Home,
-    color: '#6366f1',
-    portalId: 'hostel-automation'
-  },
-  {
-    title: 'HRMS & Payroll',
-    desc: 'Comprehensive HR management for institutions.',
-    url: 'https://hrms.pydah.edu.in',
-    icon: CreditCard,
-    color: '#5372ffff',
-    portalId: 'hrms'
-  },
-  {
-    title: 'Academic Portal',
-    desc: 'Comprehensive curriculum, faculty scheduling, and grading.',
-    url: 'https://acad.pydah.edu.in',
-    icon: BookOpen,
-    color: '#8b5cf6',
-    portalId: 'academic-portal'
-  },
-  {
-    title: 'Examination Management System',
-    desc: 'Automated exam scheduling, hall tickets, marks, and evaluations.',
-    url: 'https://ems.pydah.edu.in',
-    icon: ClipboardCheck,
-    color: '#ea580c',
-    portalId: 'examination-portal'
-  },
-  {
-    title: 'Stationary Management',
-    desc: 'Stationary stock distribution, inventory logs, and allocations.',
-    url: 'https://stationary.pydah.edu.in',
-    icon: Box,
-    color: '#4f46e5',
-    portalId: 'stationary-management'
-  },
-  {
-    title: 'Staff Recruitment System',
-    desc: 'Talent hiring pipeline, candidate screening, and panel interviews.',
-    url: 'https://srs.pydah.edu.in/login',
-    icon: UserPlus,
-    color: '#0891b2',
-    portalId: 'staff-recruitment'
-  },
-  {
-    title: 'Labour Management (SAMS)',
-    desc: 'Labour attendance tracking, gate access control, and shift logs.',
-    url: 'https://sams.pydah.edu.in/login',
-    icon: UserCheck,
-    color: '#0f766e',
-    portalId: 'sams'
-  },
-  {
-    title: 'CRT Portal',
-    desc: 'Campus recruitment training, assessments, and student progress tracking.',
-    url: 'https://crt.pydah.edu.in/login',
-    icon: GraduationCap,
-    color: '#4f46e5',
-    portalId: 'crt-portal'
-  },
-  {
-    title: 'Library Management',
-    desc: 'Central academic library catalog, book circulation, and loan management.',
-    url: 'https://library.pydah.edu.in/login',
-    icon: Library,
-    color: '#b45309',
-    portalId: 'library-management'
-  },
-  {
-    title: 'Maintenance & Support',
-    desc: 'Campus maintenance requests, ticket tracking, and facility support.',
-    url: 'https://maintenance.pydah.edu.in/login',
-    icon: Wrench,
-    color: '#0ea5e9',
-    portalId: 'maintenance-portal'
-  }
-];
+const PORTAL_ICON_MAP = {
+  'admissions-crm': { icon: Users, color: '#0ea5e9' },
+  'student-portal': { icon: UserCircle, color: '#f59e0b' },
+  'fee-management': { icon: ReceiptText, color: '#00a6ffff' },
+  'transport-management': { icon: Bus, color: '#0f73ffff' },
+  'hostel-automation': { icon: Home, color: '#6366f1' },
+  'hrms': { icon: CreditCard, color: '#5372ffff' },
+  'academic-portal': { icon: BookOpen, color: '#8b5cf6' },
+  'examination-portal': { icon: ClipboardCheck, color: '#ea580c' },
+  'stationary-management': { icon: Box, color: '#4f46e5' },
+  'staff-recruitment': { icon: UserPlus, color: '#0891b2' },
+  'sams': { icon: UserCheck, color: '#0f766e' },
+  'crt-portal': { icon: GraduationCap, color: '#4f46e5' },
+  'library-management': { icon: Library, color: '#b45309' },
+  'maintenance-portal': { icon: Wrench, color: '#0ea5e9' }
+};
 
-const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) => {
+const Navbar = ({ user, portals = [], onNavigate, onPortalClick, onLogout, onOpenInstall }) => {
+  const solutions = portals.map((portal) => {
+    const portalId = portal.portalId || portal.id;
+    const iconMeta = PORTAL_ICON_MAP[portalId] || { icon: Box, color: portal.color || '#2563eb' };
+    return {
+      title: portal.title,
+      category: portal.category || 'Campus Portals',
+      desc: portal.description || portal.category || '',
+      url: portal.url,
+      icon: iconMeta.icon,
+      color: portal.color || iconMeta.color,
+      portalId
+    };
+  });
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -139,7 +54,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
   };
 
   return (
-    <nav className="glass fixed top-0 w-full z-[1000] border-b font-['Plus_Jakarta_Sans',sans-serif]" style={{ borderColor: 'var(--color-border-soft)', paddingTop: 'clamp(1rem, 2.5vw, 1.25rem)', paddingBottom: 'clamp(1rem, 2.5vw, 1.25rem)' }}>
+    <nav className="glass fixed top-0 w-full z-[1000] border-b font-['Poppins',sans-serif]" style={{ borderColor: 'var(--color-border-soft)', paddingTop: 'clamp(1rem, 2.5vw, 1.25rem)', paddingBottom: 'clamp(1rem, 2.5vw, 1.25rem)' }}>
       <div className="section-container flex justify-between items-center">
         <div
           className="flex items-center cursor-pointer"
@@ -164,7 +79,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               paddingLeft: 'clamp(0.5rem, 1.2vw, 0.625rem)',
               paddingRight: 'clamp(0.5rem, 1.2vw, 0.625rem)'
             }}
-            onMouseEnter={(e) => e.target.style.color = '#4f46e5'}
+            onMouseEnter={(e) => e.target.style.color = '#009E91'}
             onMouseLeave={(e) => e.target.style.color = 'var(--color-text-muted)'}
             onClick={(e) => {
               e.preventDefault();
@@ -183,7 +98,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
             <button
               className="font-medium flex items-center transition-colors duration-200 cursor-pointer"
               style={{
-                color: isMegaMenuOpen ? '#4f46e5' : 'var(--color-text-muted)',
+                color: isMegaMenuOpen ? '#009E91' : 'var(--color-text-muted)',
                 gap: 'clamp(0.375rem, 0.8vw, 0.5rem)',
                 paddingTop: 'clamp(0.5rem, 1.2vw, 0.625rem)',
                 paddingBottom: 'clamp(0.5rem, 1.2vw, 0.625rem)',
@@ -198,73 +113,58 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
             <AnimatePresence>
               {isMegaMenuOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: 15, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="fixed left-1/2 -translate-x-1/2 w-[min(920px,92vw)] max-w-[920px] bg-white rounded-[2.5rem] shadow-[0_40px_100px_rgba(0,0,0,0.15)] border border-slate-100 z-[2000] max-h-[calc(100vh-120px)] overflow-y-auto"
-                  style={{
-                    top: 'clamp(75px, 15vw, 85px)',
-                    padding: 'clamp(1.5rem, 3.5vw, 2.5rem)'
-                  }}
+                  initial={{ opacity: 0, y: 10, scale: 0.98, x: '-50%' }}
+                  animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98, x: '-50%' }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ left: '50%' }}
+                  className="absolute top-full mt-3 w-[min(860px,92vw)] rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_24px_64px_rgba(7,28,70,0.14)] ring-1 ring-black/5 z-[2000] max-h-[calc(100vh-120px)] overflow-y-auto text-left"
                 >
-                  {/* Mega Menu Grid */}
-                  <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))]" style={{ gap: 'clamp(1.25rem, 2.5vw, 2rem)' }}>
-                    {solutions.map((item, idx) => (
-                      <motion.a
-                        key={idx}
-                        href={item.url}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setIsMegaMenuOpen(false);
-                          if (onPortalClick) onPortalClick(item);
-                        }}
-                        whileHover={{
-                          backgroundColor: `${item.color}08`,
-                          x: 5,
-                          transition: { duration: 0.2 }
-                        }}
-                        className="flex rounded-2xl transition-all duration-200 cursor-pointer group"
-                        style={{
-                          gap: 'clamp(0.875rem, 2vw, 1rem)',
-                          padding: 'clamp(0.875rem, 2vw, 1.25rem)'
-                        }}
-                      >
-                        <div
-                          className="rounded-xl flex justify-center items-center flex-shrink-0 transition-all duration-300 group-hover:scale-110"
-                          style={{
-                            width: 'clamp(2.5rem, 3vw, 2.75rem)',
-                            height: 'clamp(2.5rem, 3vw, 2.75rem)',
-                            backgroundColor: `${item.color}15`,
-                            color: item.color,
-                            boxShadow: `0 0 20px ${item.color}10`
-                          }}
-                        >
-                          <item.icon size={22} />
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div className="font-bold transition-colors duration-300" style={{
-                            color: 'var(--color-text-main)',
-                            fontSize: 'clamp(0.875rem, 1.8vw, 0.95rem)',
-                            marginBottom: 'clamp(0.25rem, 0.6vw, 0.375rem)',
-                            lineHeight: '1.3'
-                          }}
-                            onMouseEnter={(e) => e.target.style.color = item.color}
-                            onMouseLeave={(e) => e.target.style.color = 'var(--color-text-main)'}
-                          >
-                            {item.title}
+                  {solutions.length === 0 ? (
+                    <div className="py-6 text-center text-sm text-slate-500">
+                      No portals configured for this organization yet.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {Object.entries(
+                        solutions.reduce((acc, item) => {
+                          const cat = item.category || 'Campus Portals';
+                          if (!acc[cat]) acc[cat] = [];
+                          acc[cat].push(item);
+                          return acc;
+                        }, {})
+                      ).map(([categoryName, items]) => (
+                        <div key={categoryName} className="flex flex-col">
+                          <div className="pb-2.5 mb-2 border-b border-slate-100">
+                            <h4 className="text-[13.5px] font-bold text-[#071C46] tracking-tight leading-snug">
+                              {categoryName}
+                            </h4>
                           </div>
-                          <div className="leading-snug" style={{
-                            color: 'var(--color-text-muted)',
-                            fontSize: 'clamp(0.7rem, 1.4vw, 0.75rem)',
-                            lineHeight: '1.4'
-                          }}>
-                            {item.desc}
+                          <div className="space-y-1">
+                            {items.map((item, idx) => (
+                              <a
+                                key={item.portalId || idx}
+                                href={item.url || '#'}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setIsMegaMenuOpen(false);
+                                  if (onPortalClick) onPortalClick(item);
+                                }}
+                                className="w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-700 hover:text-[#071C46] hover:bg-slate-50 transition-all group cursor-pointer"
+                              >
+                                <div className="p-2 rounded-lg bg-slate-100/90 text-slate-600 group-hover:bg-[#071C46] group-hover:text-white transition-colors shrink-0">
+                                  <item.icon className="h-4 w-4" />
+                                </div>
+                                <span className="text-[13.5px] font-medium text-slate-800 group-hover:text-[#071C46] truncate">
+                                  {item.title}
+                                </span>
+                              </a>
+                            ))}
                           </div>
                         </div>
-                      </motion.a>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -280,7 +180,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               paddingLeft: 'clamp(0.5rem, 1.2vw, 0.625rem)',
               paddingRight: 'clamp(0.5rem, 1.2vw, 0.625rem)'
             }}
-            onMouseEnter={(e) => e.target.style.color = '#4f46e5'}
+            onMouseEnter={(e) => e.target.style.color = '#009E91'}
             onMouseLeave={(e) => e.target.style.color = 'var(--color-text-muted)'}
           >
             About Us
@@ -310,13 +210,13 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => onNavigate('portals')}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm hover:bg-indigo-100 transition-colors cursor-pointer"
+                className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-teal-50 border border-[#00C5B5]/35 text-[#071C46] font-bold text-xs sm:text-sm hover:bg-teal-100/70 transition-colors cursor-pointer"
               >
                 {user.profilePhoto ? (
                   <img
                     src={user.profilePhoto}
                     alt={user.name || user.username || 'User'}
-                    className="w-7 h-7 rounded-full object-cover shrink-0 border border-indigo-300 shadow-xs"
+                    className="w-7 h-7 rounded-full object-cover shrink-0 border border-[#00C5B5]/60 shadow-xs"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
@@ -327,7 +227,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                   />
                 ) : null}
                 <div
-                  className={`w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-black text-xs shrink-0 ${user.profilePhoto ? 'hidden' : ''}`}
+                  className={`w-7 h-7 rounded-full bg-[#071C46] text-white flex items-center justify-center font-black text-xs shrink-0 ${user.profilePhoto ? 'hidden' : ''}`}
                 >
                   {(user.name || user.username || 'U').charAt(0).toUpperCase()}
                 </div>
@@ -339,7 +239,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                 onClick={() => onNavigate('portals')}
                 className="text-white rounded-md font-semibold text-xs sm:text-sm cursor-pointer"
                 style={{
-                  backgroundColor: '#4f46e5',
+                  backgroundColor: '#071C46',
                   boxShadow: 'var(--shadow-soft)',
                   paddingLeft: '1.25rem',
                   paddingRight: '1.25rem',
@@ -366,7 +266,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
               onClick={() => onNavigate('login')}
               className="text-white rounded-md font-bold text-xs sm:text-sm cursor-pointer"
               style={{
-                backgroundColor: '#4f46e5',
+                backgroundColor: '#071C46',
                 boxShadow: 'var(--shadow-soft)',
                 paddingLeft: '1.5rem',
                 paddingRight: '1.5rem',
@@ -404,7 +304,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                 <img
                   src={user.profilePhoto}
                   alt={user.name || user.username || 'User'}
-                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-400 shadow-sm"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-[#00C5B5] shadow-sm"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
@@ -415,7 +315,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                 />
               ) : null}
               <div
-                className={`w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 to-sky-500 text-white font-black text-xs flex items-center justify-center shadow-sm ${user.profilePhoto ? 'hidden' : ''}`}
+                className={`w-9 h-9 rounded-full bg-gradient-to-tr from-[#071C46] to-[#00C5B5] text-white font-black text-xs flex items-center justify-center shadow-sm ${user.profilePhoto ? 'hidden' : ''}`}
               >
                 {(user.name || user.username || 'U').charAt(0).toUpperCase()}
               </div>
@@ -461,7 +361,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                       <img
                         src={user.profilePhoto}
                         alt={user.name || user.username || 'User'}
-                        className="w-7 h-7 rounded-full object-cover shrink-0 border border-indigo-300 shadow-xs"
+                        className="w-7 h-7 rounded-full object-cover shrink-0 border border-[#00C5B5]/60 shadow-xs"
                         referrerPolicy="no-referrer"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
@@ -484,7 +384,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                     whileTap={{ scale: 0.95 }}
                     className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[10px] w-full"
                     style={{
-                      backgroundColor: '#4f46e5',
+                      backgroundColor: '#071C46',
                       boxShadow: 'var(--shadow-soft)',
                     }}
                     onClick={() => {
@@ -501,7 +401,7 @@ const Navbar = ({ user, onNavigate, onPortalClick, onLogout, onOpenInstall }) =>
                     whileTap={{ scale: 0.95 }}
                     className="text-white rounded-lg font-bold py-1.5 px-2 text-center text-[11px] w-full"
                     style={{
-                      backgroundColor: '#4f46e5',
+                      backgroundColor: '#071C46',
                       boxShadow: 'var(--shadow-soft)',
                     }}
                     onClick={() => {

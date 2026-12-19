@@ -1,5 +1,5 @@
 /**
- * Pydah Portal Switcher - Universal Cross-Portal Navigation Widget (CDN)
+ * Campo Portal Switcher - Universal Cross-Portal Navigation Widget (CDN)
  * Version: 1.0.0
  * 
  * Features:
@@ -29,7 +29,7 @@
       tileBg: '#f0fdfa',
       tileBorder: '#ccfbf1',
       iconBg: '#ccfbf1',
-      url: 'https://acad.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`
     },
     {
@@ -43,7 +43,7 @@
       tileBg: '#f0f9ff',
       tileBorder: '#e0f2fe',
       iconBg: '#e0f2fe',
-      url: 'https://admissions.pydah.edu.in/auth/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><circle cx="18" cy="8" r="2.5" fill="currentColor"/></svg>`
     },
     {
@@ -57,13 +57,13 @@
       tileBg: '#f0fdf4',
       tileBorder: '#dcfce7',
       iconBg: '#dcfce7',
-      url: 'https://fees.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><text x="50%" y="62%" text-anchor="middle" dominant-baseline="middle" font-size="20" font-weight="800" font-family="-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">₹</text></svg>`
     },
     {
       id: 'hostel-automation',
       title: 'Hostel',
-      fullTitle: 'Hostel Automation',
+      fullTitle: 'Hostel Management',
       category: 'Facility',
       shortCat: 'Facility',
       description: 'Campus room allotments, warden logs, hostel passes, and mess management.',
@@ -71,7 +71,7 @@
       tileBg: '#fdf2f8',
       tileBorder: '#fce7f3',
       iconBg: '#fce7f3',
-      url: 'https://hostel.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.5z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
     },
     {
@@ -85,7 +85,7 @@
       tileBg: '#f0fdfa',
       tileBorder: '#ccfbf1',
       iconBg: '#ccfbf1',
-      url: 'https://transport.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>`
     },
     {
@@ -99,7 +99,7 @@
       tileBg: '#f5f3ff',
       tileBorder: '#ede9fe',
       iconBg: '#ede9fe',
-      url: 'https://hrms.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`
     },
     {
@@ -113,7 +113,7 @@
       tileBg: '#eff6ff',
       tileBorder: '#dbeafe',
       iconBg: '#dbeafe',
-      url: 'https://sdms.pydah.edu.in/student/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>`
     },
     {
@@ -127,7 +127,7 @@
       tileBg: '#fffbeb',
       tileBorder: '#fef3c7',
       iconBg: '#fef3c7',
-      url: 'https://sams.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/><rect x="15" y="4" width="6" height="5" rx="1.5" fill="#f59e0b"/></svg>`
     },
     {
@@ -141,7 +141,7 @@
       tileBg: '#f0f9ff',
       tileBorder: '#e0f2fe',
       iconBg: '#e0f2fe',
-      url: 'https://ems.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z"/></svg>`
     },
     {
@@ -155,7 +155,7 @@
       tileBg: '#eef2ff',
       tileBorder: '#e0e7ff',
       iconBg: '#e0e7ff',
-      url: 'https://stationary.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="#ffffff" opacity="0.3"/></svg>`
     },
     {
@@ -169,7 +169,7 @@
       tileBg: '#ecfeff',
       tileBorder: '#cffafe',
       iconBg: '#cffafe',
-      url: 'https://srs.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><circle cx="9.5" cy="8.5" r="2"/><path d="M6.5 12.5c0-1 .8-1.5 3-1.5s3 .5 3 1.5v.5h-6v-.5z"/></svg>`
     },
     {
@@ -183,7 +183,7 @@
       tileBg: '#eef2ff',
       tileBorder: '#e0e7ff',
       iconBg: '#e0e7ff',
-      url: 'https://crt.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
     },
     {
@@ -197,7 +197,7 @@
       tileBg: '#fffbeb',
       tileBorder: '#fef3c7',
       iconBg: '#fef3c7',
-      url: 'https://library.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
     },
     {
@@ -211,7 +211,7 @@
       tileBg: '#f0f9ff',
       tileBorder: '#e0f2fe',
       iconBg: '#e0f2fe',
-      url: 'https://maintenance.pydah.edu.in/login',
+      url: '',
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
     }
   ];
@@ -222,12 +222,20 @@
     return scripts[scripts.length - 1];
   })();
 
+  const scriptOrigin = (function () {
+    try {
+      return currentScript?.src ? new URL(currentScript.src).origin : window.location.origin;
+    } catch {
+      return window.location.origin;
+    }
+  })();
+
   const scriptConfig = {
     currentPortal: currentScript?.getAttribute('data-current-portal') || null,
-    apiBaseUrl: currentScript?.getAttribute('data-api-base-url') || (window.location.hostname === 'localhost' ? 'http://localhost:8000' : 'https://crm.pydah.edu.in'),
+    apiBaseUrl: currentScript?.getAttribute('data-api-base-url') || (window.location.hostname === 'localhost' ? 'http://localhost:8000' : scriptOrigin),
     position: currentScript?.getAttribute('data-position') || 'bottom-right',
     theme: currentScript?.getAttribute('data-theme') || 'light',
-    landingUrl: currentScript?.getAttribute('data-landing-url') || 'https://crm.pydah.edu.in'
+    landingUrl: currentScript?.getAttribute('data-landing-url') || scriptOrigin
   };
 
   // Helper to parse JWT payload safely without external dependencies
@@ -418,7 +426,7 @@
           const portalMeta = PORTAL_REGISTRY.find(p => p.id === curPortalId) || {
             title: curPortalId ? curPortalId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Workspace',
             color: '#2563eb',
-            category: 'Pydah Workspace'
+            category: 'Campo Workspace'
           };
           this.transitionState = {
             title: portalMeta.title,
@@ -544,7 +552,7 @@
         title: config.title || 'Workspace',
         color: config.color || '#2563eb',
         icon: config.icon || '',
-        category: config.category || 'Pydah Suite',
+        category: config.category || 'Campo Suite',
         heading: config.heading || 'Switching workspace...',
         detail: config.detail || 'Authenticating your session securely...',
         isArrival: Boolean(config.isArrival)
@@ -679,17 +687,7 @@
         const data = await response.json();
 
         if (response.ok && data.success && data.data?.redirectUrl) {
-          let redirectObj = new URL(data.data.redirectUrl);
-          const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-          if (isLocal && portal.id === 'crt-portal' && redirectObj.hostname === 'crt.pydah.edu.in') {
-            redirectObj = new URL(`http://localhost:3000${redirectObj.pathname}${redirectObj.search}`);
-          }
-          if (isLocal && portal.id === 'library-management' && redirectObj.hostname === 'library.pydah.edu.in') {
-            redirectObj = new URL(`http://localhost:5180${redirectObj.pathname}${redirectObj.search}`);
-          }
-          if (isLocal && portal.id === 'maintenance-portal' && redirectObj.hostname === 'maintenance.pydah.edu.in') {
-            redirectObj = new URL(`http://localhost:5174${redirectObj.pathname}${redirectObj.search}`);
-          }
+          const redirectObj = new URL(data.data.redirectUrl);
           redirectObj.searchParams.set('sso_switch', '1');
           window.location.href = redirectObj.toString();
           return;
@@ -1046,7 +1044,7 @@
       const hasSession = Boolean(this.token || this.user) && !isAuthPage;
       const userName = this.user?.name || this.user?.username || this.user?.email || 'User';
       const userRole = this.user?.role || (this.user ? 'Authenticated' : 'Guest');
-      const crmLogoUrl = (this.apiBaseUrl || scriptConfig.landingUrl || 'https://crm.pydah.edu.in').replace(/\/$/, '') + '/CRM-APP-logo.png';
+      const crmLogoUrl = (this.apiBaseUrl || scriptConfig.landingUrl || window.location.origin).replace(/\/$/, '') + '/CRM-APP-logo.png';
 
       this.shadowRoot.innerHTML = `
         <style>
@@ -1727,14 +1725,14 @@
                 <div class="transition-logo-frame">
                   <img 
                     src="${crmLogoUrl}" 
-                    alt="Pydah CRM" 
-                    onerror="this.onerror=null; this.src='https://crm.pydah.edu.in/CRM-APP-logo.png';" 
+                    alt="Campo CRM" 
+                    onerror="this.style.display='none';" 
                   />
                 </div>
               </div>
               <div class="transition-target-chip">
                 <span class="target-chip-dot"></span>
-                <span>${this.transitionState.category || 'Pydah Workspace'}</span>
+                <span>${this.transitionState.category || 'Campo Workspace'}</span>
               </div>
               <div class="transition-text-content">
                 <span class="transition-heading">${this.transitionState.heading || 'Switching workspace...'}</span>
@@ -1751,7 +1749,7 @@
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
-                <span>Single Sign-On (SSO) • Pydah Suite</span>
+                <span>Single Sign-On (SSO) • Campo Suite</span>
               </div>
             </div>
           </div>
@@ -1762,7 +1760,7 @@
         ${hasSession ? `
         <div class="pydah-switcher-container">
           ${this.isOpen ? `
-            <div class="pydah-popover" role="dialog" aria-label="Pydah Portal Switcher">
+            <div class="pydah-popover" role="dialog" aria-label="Campo Portal Switcher">
               <div class="mobile-handle"></div>
               
               <!-- Pictorial Banner Header -->
@@ -1770,7 +1768,7 @@
                 <div class="banner-left">
                   <div class="banner-titles">
                     <a href="${this.landingUrl}" target="_blank" rel="noopener noreferrer" class="banner-title-link" title="Open Pydah Central CRM">
-                      <span class="banner-title">Pydah Suite</span>
+                      <span class="banner-title">Campo Suite</span>
                       <svg class="banner-title-ext" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="7" y1="17" x2="17" y2="7"></line>
                         <polyline points="7 7 17 7 17 17"></polyline>
@@ -1846,7 +1844,7 @@
               </div>
             </div>
           ` : ''}
-          <button class="pydah-fab ${this.isOpen ? 'is-open' : ''}" id="pydah-fab-btn" title="Pydah Portal Switcher (Drag to reposition)">
+          <button class="pydah-fab ${this.isOpen ? 'is-open' : ''}" id="pydah-fab-btn" title="Campo Portal Switcher (Drag to reposition)">
             <span class="fab-pulse"></span>
             <div class="pydah-fab-icon">
               ${this.isOpen ? `
@@ -1935,15 +1933,15 @@
       const portalMeta = PORTAL_REGISTRY.find(p => p.id === portalAttr) || {
         title: portalAttr ? portalAttr.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Workspace',
         color: '#059669',
-        category: 'Pydah Workspace'
+        category: 'Campo Workspace'
       };
 
       const title = this.getAttribute('title') || portalMeta.title;
-      const category = portalMeta.category || 'Pydah Workspace';
+      const category = portalMeta.category || 'Campo Workspace';
       const color = portalMeta.color || '#059669';
       const heading = this.getAttribute('heading') || 'Switching workspace...';
       const detail = this.getAttribute('detail') || 'Authenticating session & verifying permissions...';
-      const crmLogoUrl = (this.getAttribute('api-base-url') || scriptConfig.landingUrl || 'https://crm.pydah.edu.in').replace(/\/$/, '') + '/CRM-APP-logo.png';
+      const crmLogoUrl = (this.getAttribute('api-base-url') || scriptConfig.landingUrl || window.location.origin).replace(/\/$/, '') + '/CRM-APP-logo.png';
 
       this.shadowRoot.innerHTML = `
         <style>
@@ -2125,8 +2123,8 @@
             <div class="transition-logo-frame">
               <img 
                 src="${crmLogoUrl}" 
-                alt="Pydah CRM" 
-                onerror="this.onerror=null; this.src='https://crm.pydah.edu.in/CRM-APP-logo.png';" 
+                alt="Campo CRM" 
+                onerror="this.style.display='none';" 
               />
             </div>
           </div>
@@ -2149,7 +2147,7 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <span>Single Sign-On (SSO) • Pydah Suite</span>
+            <span>Single Sign-On (SSO) • Campo Suite</span>
           </div>
         </div>
       `;

@@ -6,7 +6,8 @@ import {
   validateUserCredentials,
   verifyToken,
   switchPortal,
-  getUserPortals
+  getUserPortals,
+  getOrganizationPortalsHandler
 } from '../controllers/auth.controller.js';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 import { validateRequest } from '../middleware/validation.middleware.js';
@@ -112,6 +113,16 @@ router.post(
 router.post(
   '/user-portals',
   getUserPortals
+);
+
+/**
+ * @route   GET /auth/organization-portals
+ * @desc    Retrieve portals configured for the current ORGANIZATION_CODE in Campo DB
+ * @access  Public
+ */
+router.get(
+  '/organization-portals',
+  getOrganizationPortalsHandler
 );
 
 export default router;

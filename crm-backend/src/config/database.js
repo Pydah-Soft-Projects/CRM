@@ -34,6 +34,8 @@ let crtMongoClient = null;
 let crtMongoDb = null;
 let libraryMongoClient = null;
 let libraryMongoDb = null;
+let campoMongoClient = null;
+let campoMongoDb = null;
 
 /**
  * Create MySQL connection pool for student database
@@ -310,7 +312,12 @@ export const connectDatabase = async () => {
       await connectLibraryMongo();
     }
 
-    return { studentPool, admissionsPool, academicPool, examinationPool, maintenancePool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb, crtMongoDb, libraryMongoDb };
+    // Connect to Campo MongoDB if configured
+    if (process.env.CAMPO_MONGO_URI || process.env.CAMPO_MONGO_URL) {
+      await connectCampoMongo();
+    }
+
+    return { studentPool, admissionsPool, academicPool, examinationPool, maintenancePool, hrmsMongoDb, hostelMongoDb, transportMongoDb, feeMongoDb, stationaryMongoDb, srsMongoDb, samsMongoDb, crtMongoDb, libraryMongoDb, campoMongoDb };
   } catch (error) {
     console.error('❌ Database connection error:', error);
     throw error;
@@ -382,6 +389,12 @@ export const closeDatabase = async () => {
       libraryMongoClient = null;
       libraryMongoDb = null;
       console.log('✅ Library MongoDB connection closed');
+    }
+    if (campoMongoClient) {
+      await campoMongoClient.close();
+      campoMongoClient = null;
+      campoMongoDb = null;
+      console.log('✅ Campo MongoDB connection closed');
     }
   } catch (error) {
     console.error('❌ Error closing database connection:', error);
@@ -723,6 +736,43 @@ export const getLibraryDb = async () => {
   return connectLibraryMongo();
 };
 
+/**
+ * Connect to Campo MongoDB (for organization and application registry)
+ * @returns {Promise<import('mongodb').Db|null>} Campo db instance or null
+ */
+export const connectCampoMongo = async () => {
+  const uri = process.env.CAMPO_MONGO_URI || process.env.CAMPO_MONGO_URL;
+  if (!uri) {
+    return null;
+  }
+  if (campoMongoClient) {
+    return campoMongoDb;
+  }
+  try {
+    campoMongoClient = new MongoClient(uri);
+    await campoMongoClient.connect();
+    campoMongoDb = campoMongoClient.db();
+    console.log('✅ Campo MongoDB connection established');
+    return campoMongoDb;
+  } catch (error) {
+    console.error('❌ Campo MongoDB connection error:', error.message);
+    campoMongoClient = null;
+    campoMongoDb = null;
+    return null;
+  }
+};
+
+/**
+ * Get Campo MongoDB db instance (lazy connect if URI is set)
+ * @returns {Promise<import('mongodb').Db|null>} Campo db or null if not configured
+ */
+export const getCampoDb = async () => {
+  if (campoMongoDb) {
+    return campoMongoDb;
+  }
+  return connectCampoMongo();
+};
+
 export default {
   createPool,
   createStudentPool,
@@ -747,6 +797,8 @@ export default {
   getCRTDb,
   connectLibraryMongo,
   getLibraryDb,
+  connectCampoMongo,
+  getCampoDb,
   getPool,
   getStudentPool,
   getAdmissionsPool,

@@ -8,7 +8,7 @@ import Footer from './components/Footer';
 import PortalsPage from './components/PortalsPage';
 import Login from './components/Login';
 import InstallAppModal from './components/InstallAppModal';
-import { authAPI, isTokenExpired, clearAuthSession } from './services/api';
+import { authAPI, portalAPI, isTokenExpired, clearAuthSession } from './services/api';
 
 function App() {
   const [showInstallModal, setShowInstallModal] = useState(false);
@@ -46,6 +46,30 @@ function App() {
   const [selectedPortal, setSelectedPortal] = useState(null);
   const [launchingPortalId, setLaunchingPortalId] = useState(null);
   const [launchError, setLaunchError] = useState(null);
+  const [orgPortals, setOrgPortals] = useState([]);
+  const [organization, setOrganization] = useState(null);
+  const [loadingPortals, setLoadingPortals] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadOrganizationPortals = async () => {
+      try {
+        const res = await portalAPI.getOrganizationPortals();
+        if (active && res?.success && res?.data) {
+          setOrgPortals(Array.isArray(res.data.portals) ? res.data.portals : []);
+          setOrganization(res.data.organization || null);
+        }
+      } catch (err) {
+        console.error('[Portals] Failed to load organization portals:', err);
+      } finally {
+        if (active) setLoadingPortals(false);
+      }
+    };
+    loadOrganizationPortals();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Continuous monitoring: auto-redirect to home when token expires
   useEffect(() => {
@@ -190,6 +214,8 @@ function App() {
       <div className="cloud-bg" />
       <Navbar
         user={user}
+        portals={orgPortals}
+        organization={organization}
         onNavigate={handleNavigate}
         onPortalClick={handlePortalClick}
         onLogout={handleLogout}
@@ -219,6 +245,9 @@ function App() {
         ) : currentPage === 'portals' ? (
           <PortalsPage
             user={user}
+            portals={orgPortals}
+            organization={organization}
+            loadingPortals={loadingPortals}
             onBack={() => handleNavigate('home')}
             onPortalClick={handlePortalClick}
             onLoginClick={() => handleNavigate('login')}
