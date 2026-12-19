@@ -52,6 +52,29 @@ export const normalizeOriginUrl = (rawUrl = '') => {
 };
 
 /**
+ * Extract clean subpath (e.g. "/library") from a Campo accessUrl if present
+ */
+export const extractAccessPath = (rawUrl = '') => {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/')) {
+    return trimmed.replace(/\/+$/, '');
+  }
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(trimmed)
+      ? `http://${trimmed}`
+      : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withProtocol);
+    const pathname = parsed.pathname.replace(/\/+$/, '');
+    return pathname && pathname !== '/' ? pathname : '';
+  } catch {
+    return '';
+  }
+};
+
+/**
  * Build full portal login URL from Campo accessUrl and portal metadata
  */
 export const buildPortalLoginUrl = (rawUrl, portalId) => {
@@ -150,10 +173,18 @@ export const getOrganizationConfig = async ({ forceRefresh = false } = {}) => {
 
       const portalId = CAMPO_APP_TO_PORTAL_ID[appKey] || appKey;
       const meta = PORTAL_METADATA[portalId] || {};
-      const useUnifiedPath = isUnifiedPathPortal(portalId, appKey, app.shortCode);
-      const baseUrl = useUnifiedPath ? (meta.basePath || `/${app.shortCode || appKey}`) : normalizeOriginUrl(app.accessUrl);
+      const appOrigin = normalizeOriginUrl(app.accessUrl);
+      const accessPath = extractAccessPath(app.accessUrl);
+      const sameOriginAsCrm = Boolean(
+        String(app.accessUrl || '').trim().startsWith('/') ||
+        (appOrigin && mainPortalUrl && appOrigin === mainPortalUrl && accessPath)
+      );
+      const useUnifiedPath = sameOriginAsCrm || isUnifiedPathPortal(portalId, appKey, app.shortCode);
+      const resolvedBasePath = accessPath || meta.basePath || `/${app.shortCode || appKey}`;
+      const loginPath = meta.loginPath || '/login';
+      const baseUrl = useUnifiedPath ? resolvedBasePath : appOrigin;
       const url = useUnifiedPath
-        ? (meta.url || `${meta.basePath || `/${app.shortCode || appKey}`}${meta.loginPath || '/login'}`)
+        ? `${resolvedBasePath.replace(/\/+$/, '')}${loginPath}`
         : buildPortalLoginUrl(app.accessUrl, portalId);
 
       if (!useUnifiedPath && baseUrl) allowedOriginsSet.add(baseUrl);
@@ -167,8 +198,8 @@ export const getOrganizationConfig = async ({ forceRefresh = false } = {}) => {
         category: meta.category || app.category || 'Campus Portal',
         description: meta.description || `${app.appName || appKey} portal`,
         color: meta.color || '#2563eb',
-        basePath: meta.basePath || `/${app.shortCode || appKey}`,
-        loginPath: meta.loginPath || '/login',
+        basePath: resolvedBasePath,
+        loginPath,
         useUnifiedPath,
         baseUrl,
         url
