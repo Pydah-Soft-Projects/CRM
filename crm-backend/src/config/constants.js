@@ -33,8 +33,9 @@ export const PORTAL_METADATA = {
     category: 'Academics & Faculty',
     description: 'Course curriculum delivery, syllabus schedules, faculty workloads, and timetable.',
     color: '#0d9488',
+    basePath: '/academic',
     loginPath: '/login',
-    url: process.env.ACADEMIC_PORTAL_URL || ''
+    url: process.env.ACADEMIC_PORTAL_URL || '/academic/login'
   },
   [PORTAL_IDS.ADMISSIONS_CRM]: {
     id: PORTAL_IDS.ADMISSIONS_CRM,
@@ -42,8 +43,9 @@ export const PORTAL_METADATA = {
     category: 'Enrollment Management',
     description: 'Student inquiry pipeline, counselor workflows, and institutional admissions.',
     color: '#0284c7',
+    basePath: '/admissions',
     loginPath: '/auth/login',
-    url: process.env.ADMISSIONS_PORTAL_URL || ''
+    url: process.env.ADMISSIONS_PORTAL_URL || '/admissions/auth/login'
   },
   [PORTAL_IDS.EXAMINATION_PORTAL]: {
     id: PORTAL_IDS.EXAMINATION_PORTAL,
@@ -51,8 +53,9 @@ export const PORTAL_METADATA = {
     category: 'Exams & Assessment',
     description: 'Examination scheduling, hall tickets, marks evaluation, and result processing.',
     color: '#ea580c',
+    basePath: '/ems',
     loginPath: '/login',
-    url: process.env.EXAMINATION_PORTAL_URL || ''
+    url: process.env.EXAMINATION_PORTAL_URL || '/ems/login'
   },
   [PORTAL_IDS.FEE_MANAGEMENT]: {
     id: PORTAL_IDS.FEE_MANAGEMENT,
@@ -60,8 +63,9 @@ export const PORTAL_METADATA = {
     category: 'Financial Operations',
     description: 'Tuition collection, pending balances, invoice records, and reconciliation.',
     color: '#059669',
+    basePath: '/fees',
     loginPath: '/login',
-    url: process.env.FEE_PORTAL_URL || ''
+    url: process.env.FEE_PORTAL_URL || '/fees/login'
   },
   [PORTAL_IDS.HOSTEL_AUTOMATION]: {
     id: PORTAL_IDS.HOSTEL_AUTOMATION,
@@ -69,8 +73,9 @@ export const PORTAL_METADATA = {
     category: 'Facility Management',
     description: 'Campus room allotments, warden logs, hostel passes, and mess management.',
     color: '#db2777',
+    basePath: '/hostel',
     loginPath: '/login',
-    url: process.env.HOSTEL_PORTAL_URL || ''
+    url: process.env.HOSTEL_PORTAL_URL || '/hostel/login'
   },
   [PORTAL_IDS.HRMS]: {
     id: PORTAL_IDS.HRMS,
@@ -78,8 +83,9 @@ export const PORTAL_METADATA = {
     category: 'Staff Operations',
     description: 'Staff directory, biometric attendance, salary payroll, and leave management.',
     color: '#7c3aed',
+    basePath: '/hrms',
     loginPath: '/login',
-    url: process.env.HRMS_PORTAL_URL || ''
+    url: process.env.HRMS_PORTAL_URL || '/hrms/login'
   },
   [PORTAL_IDS.STATIONARY_MANAGEMENT]: {
     id: PORTAL_IDS.STATIONARY_MANAGEMENT,
@@ -87,8 +93,9 @@ export const PORTAL_METADATA = {
     category: 'Inventory & Operations',
     description: 'Stationary stock distribution, inventory logs, sub-admin privileges, and campus allocations.',
     color: '#4f46e5',
+    basePath: '/stationary',
     loginPath: '/login',
-    url: process.env.STATIONARY_PORTAL_URL || ''
+    url: process.env.STATIONARY_PORTAL_URL || '/stationary/login'
   },
   [PORTAL_IDS.STUDENT_PORTAL]: {
     id: PORTAL_IDS.STUDENT_PORTAL,
@@ -96,8 +103,9 @@ export const PORTAL_METADATA = {
     category: 'Learning & Academics',
     description: 'Central student profile, academic records, digital schedules, and updates.',
     color: '#2563eb',
+    basePath: '/sdms',
     loginPath: '/student/login',
-    url: process.env.STUDENT_PORTAL_URL || ''
+    url: process.env.STUDENT_PORTAL_URL || '/sdms/student/login'
   },
   [PORTAL_IDS.TRANSPORT_MANAGEMENT]: {
     id: PORTAL_IDS.TRANSPORT_MANAGEMENT,
@@ -105,8 +113,9 @@ export const PORTAL_METADATA = {
     category: 'Logistics Hub',
     description: 'Fleet vehicle tracking, bus transit routes, stops, and driver schedules.',
     color: '#d97706',
+    basePath: '/transport',
     loginPath: '/login',
-    url: process.env.TRANSPORT_PORTAL_URL || ''
+    url: process.env.TRANSPORT_PORTAL_URL || '/transport/login'
   },
   [PORTAL_IDS.STAFF_RECRUITMENT]: {
     id: PORTAL_IDS.STAFF_RECRUITMENT,
@@ -114,8 +123,9 @@ export const PORTAL_METADATA = {
     category: 'Hiring & Talent Acquisition',
     description: 'Faculty and staff recruitment pipeline, panel interviews, candidate screening, and hiring approvals.',
     color: '#0891b2',
+    basePath: '/srs',
     loginPath: '/login',
-    url: process.env.SRS_PORTAL_URL || ''
+    url: process.env.SRS_PORTAL_URL || '/srs/login'
   },
   [PORTAL_IDS.SAMS]: {
     id: PORTAL_IDS.SAMS,
@@ -123,8 +133,9 @@ export const PORTAL_METADATA = {
     category: 'Workforce & Operations',
     description: 'Labour attendance tracking, gate access control, shift scanning, and workforce management.',
     color: '#0f766e',
+    basePath: '/sams',
     loginPath: '/login',
-    url: process.env.SAMS_PORTAL_URL || ''
+    url: process.env.SAMS_PORTAL_URL || '/sams/login'
   },
   [PORTAL_IDS.CRT_PORTAL]: {
     id: PORTAL_IDS.CRT_PORTAL,
@@ -132,8 +143,9 @@ export const PORTAL_METADATA = {
     category: 'Training & Placements',
     description: 'Campus recruitment training, online assessments, practice modules, and student progress tracking.',
     color: '#4f46e5',
+    basePath: '/crt',
     loginPath: '/login',
-    url: process.env.CRT_PORTAL_URL || ''
+    url: process.env.CRT_PORTAL_URL || '/crt/login'
   },
   [PORTAL_IDS.LIBRARY_MANAGEMENT]: {
     id: PORTAL_IDS.LIBRARY_MANAGEMENT,
@@ -141,8 +153,9 @@ export const PORTAL_METADATA = {
     category: 'Academic Resources',
     description: 'Central academic library catalog, book circulation desk, 30-day loans, and fine management.',
     color: '#b45309',
+    basePath: '/library',
     loginPath: '/login',
-    url: process.env.LIBRARY_PORTAL_URL || ''
+    url: process.env.LIBRARY_PORTAL_URL || '/library/login'
   },
   [PORTAL_IDS.MAINTENANCE_PORTAL]: {
     id: PORTAL_IDS.MAINTENANCE_PORTAL,
@@ -150,8 +163,9 @@ export const PORTAL_METADATA = {
     category: 'Campus Operations',
     description: 'Campus maintenance requests, ticket tracking, task assignments, and facility support.',
     color: '#0ea5e9',
+    basePath: '/maintenance',
     loginPath: '/login',
-    url: process.env.MAINTENANCE_PORTAL_URL || ''
+    url: process.env.MAINTENANCE_PORTAL_URL || '/maintenance/login'
   }
 };
 

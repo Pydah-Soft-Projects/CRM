@@ -161,16 +161,23 @@ function App() {
 
         // Special logic for Student Portal (staff vs student entrypoint)
         if (portalInfo.portalId === 'student-portal') {
-          const baseUrl = new URL(portalInfo.url).origin;
-          if (user.databaseSource === 'rbac_users') {
-            redirectUrl = `${baseUrl}/login`;
+          if (redirectUrl.startsWith('/')) {
+            const basePath = (portalInfo.basePath || '/sdms').replace(/\/+$/, '');
+            redirectUrl = user.databaseSource === 'rbac_users'
+              ? `${basePath}/login`
+              : `${basePath}/student/login`;
           } else {
-            redirectUrl = `${baseUrl}/student/login`;
+            const baseUrl = new URL(redirectUrl, window.location.origin).origin;
+            if (user.databaseSource === 'rbac_users') {
+              redirectUrl = `${baseUrl}/login`;
+            } else {
+              redirectUrl = `${baseUrl}/student/login`;
+            }
           }
         }
 
         // Redirect to portal with encrypted token and authorized portals package
-        const portalUrl = new URL(redirectUrl);
+        const portalUrl = new URL(redirectUrl, window.location.origin);
         portalUrl.searchParams.set('token', tokenResponse.data.encryptedToken);
         if (Array.isArray(user?.portals) && user.portals.length > 0) {
           try {

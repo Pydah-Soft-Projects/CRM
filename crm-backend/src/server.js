@@ -108,10 +108,20 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Redirect old Transport QR scans using Campo organization transport portal URL
+// Redirect old Transport QR scans using unified subpath or Campo transport portal URL
 app.get('/verify-transport/:id', async (req, res) => {
   const transportPortal = await getOrganizationPortalById(PORTAL_IDS.TRANSPORT_MANAGEMENT);
-  const transportFrontendUrl = transportPortal?.baseUrl || (transportPortal?.url ? new URL(transportPortal.url).origin : '');
+  const rawBase = transportPortal?.baseUrl || transportPortal?.basePath || transportPortal?.url || '/transport';
+  let transportFrontendUrl = '';
+  if (rawBase.startsWith('/')) {
+    transportFrontendUrl = rawBase.replace(/\/+$/, '');
+  } else {
+    try {
+      transportFrontendUrl = new URL(rawBase).origin;
+    } catch {
+      transportFrontendUrl = '';
+    }
+  }
   if (!transportFrontendUrl) {
     return res.status(404).json({ success: false, message: 'Transport portal is not configured for this organization' });
   }

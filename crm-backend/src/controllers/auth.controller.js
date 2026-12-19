@@ -2224,28 +2224,36 @@ export const switchPortal = async (req, res, next) => {
       }
     );
 
-    // 6. Build target redirect URL from Campo organization config (no hardcoded domains)
+    // 6. Build target redirect URL (supports both relative unified subpaths and full URLs)
     const portalMeta = await getOrganizationPortalById(targetPortalId);
     const orgConfig = await getOrganizationConfig();
     let baseUrl = portalMeta?.url || orgConfig?.mainPortalUrl || process.env.FRONTEND_URL || 'http://localhost:5173';
 
     // Special logic for Student Portal (staff vs student entrypoint)
     if (targetPortalId === PORTAL_IDS.STUDENT_PORTAL) {
-      const parsed = new URL(baseUrl);
       const isStudent =
         targetRole === 'student' ||
         targetDatabaseSource === 'student_credentials' ||
         Boolean(bodyUser?.admission_number || bodyUser?.rollNumber);
 
-      if (isStudent) {
-        baseUrl = `${parsed.origin}/student/login`;
+      if (baseUrl.startsWith('/')) {
+        const basePath = (portalMeta?.basePath || '/sdms').replace(/\/+$/, '');
+        baseUrl = isStudent ? `${basePath}/student/login` : `${basePath}/login`;
       } else {
-        baseUrl = `${parsed.origin}/login`;
+        const parsed = new URL(baseUrl);
+        baseUrl = isStudent ? `${parsed.origin}/student/login` : `${parsed.origin}/login`;
       }
     }
 
-    const redirectUrlObj = new URL(baseUrl);
-    redirectUrlObj.searchParams.set('token', encryptedToken);
+    let redirectUrl;
+    if (baseUrl.startsWith('/')) {
+      const separator = baseUrl.includes('?') ? '&' : '?';
+      redirectUrl = `${baseUrl}${separator}token=${encodeURIComponent(encryptedToken)}`;
+    } else {
+      const redirectUrlObj = new URL(baseUrl);
+      redirectUrlObj.searchParams.set('token', encryptedToken);
+      redirectUrl = redirectUrlObj.toString();
+    }
 
     return res.status(HTTP_STATUS.OK).json({
       success: true,
@@ -2253,7 +2261,7 @@ export const switchPortal = async (req, res, next) => {
       data: {
         encryptedToken,
         targetPortalId,
-        redirectUrl: redirectUrlObj.toString(),
+        redirectUrl,
         expiresIn: '15m'
       }
     });

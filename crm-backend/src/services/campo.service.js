@@ -77,6 +77,22 @@ export const buildPortalLoginUrl = (rawUrl, portalId) => {
 };
 
 /**
+ * Resolve whether a portal should use the unified CRM domain subpath (e.g. /library/login)
+ * Controlled by UNIFIED_PATH_PORTALS env var (comma-separated portalIds/shortCodes, or "all"/"*")
+ */
+export const isUnifiedPathPortal = (portalId, appKey = '', shortCode = '') => {
+  const raw = (process.env.UNIFIED_PATH_PORTALS || '').trim().toLowerCase();
+  if (!raw) return false;
+  if (raw === '*' || raw === 'all') return true;
+  const set = new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
+  return (
+    set.has(String(portalId || '').toLowerCase()) ||
+    set.has(String(appKey || '').toLowerCase()) ||
+    set.has(String(shortCode || '').toLowerCase())
+  );
+};
+
+/**
  * Fetch and cache the organization configuration from Campo MongoDB using ORGANIZATION_CODE
  */
 export const getOrganizationConfig = async ({ forceRefresh = false } = {}) => {
@@ -134,10 +150,13 @@ export const getOrganizationConfig = async ({ forceRefresh = false } = {}) => {
 
       const portalId = CAMPO_APP_TO_PORTAL_ID[appKey] || appKey;
       const meta = PORTAL_METADATA[portalId] || {};
-      const baseUrl = normalizeOriginUrl(app.accessUrl);
-      const url = buildPortalLoginUrl(app.accessUrl, portalId);
+      const useUnifiedPath = isUnifiedPathPortal(portalId, appKey, app.shortCode);
+      const baseUrl = useUnifiedPath ? (meta.basePath || `/${app.shortCode || appKey}`) : normalizeOriginUrl(app.accessUrl);
+      const url = useUnifiedPath
+        ? (meta.url || `${meta.basePath || `/${app.shortCode || appKey}`}${meta.loginPath || '/login'}`)
+        : buildPortalLoginUrl(app.accessUrl, portalId);
 
-      if (baseUrl) allowedOriginsSet.add(baseUrl);
+      if (!useUnifiedPath && baseUrl) allowedOriginsSet.add(baseUrl);
 
       portals.push({
         id: portalId,
@@ -148,7 +167,9 @@ export const getOrganizationConfig = async ({ forceRefresh = false } = {}) => {
         category: meta.category || app.category || 'Campus Portal',
         description: meta.description || `${app.appName || appKey} portal`,
         color: meta.color || '#2563eb',
+        basePath: meta.basePath || `/${app.shortCode || appKey}`,
         loginPath: meta.loginPath || '/login',
+        useUnifiedPath,
         baseUrl,
         url
       });

@@ -687,7 +687,7 @@
         const data = await response.json();
 
         if (response.ok && data.success && data.data?.redirectUrl) {
-          const redirectObj = new URL(data.data.redirectUrl);
+          const redirectObj = new URL(data.data.redirectUrl, window.location.origin);
           redirectObj.searchParams.set('sso_switch', '1');
           window.location.href = redirectObj.toString();
           return;
